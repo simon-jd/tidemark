@@ -1,0 +1,72 @@
+syntax = "proto3";
+package tidemark.v1;
+option go_package = "github.com/simon-jd/tidemark/proto/tidemark/v1;pb";
+
+// Stream carries asynchronous AppendEntries, RequestVote, read heartbeats,
+// acknowledgements, and TimeoutNow. Snapshot payloads use a separate RPC.
+service Raft {
+  rpc Stream(stream RaftMessage) returns (stream RaftMessage);
+  rpc InstallSnapshot(stream SnapshotChunk) returns (RaftMessage);
+}
+
+enum RaftMessageType {
+  RAFT_UNSPECIFIED = 0;
+  RAFT_PRE_VOTE = 1;
+  RAFT_PRE_VOTE_RESPONSE = 2;
+  RAFT_VOTE = 3;
+  RAFT_VOTE_RESPONSE = 4;
+  RAFT_APPEND = 5;
+  RAFT_APPEND_RESPONSE = 6;
+  RAFT_HEARTBEAT = 7;
+  RAFT_HEARTBEAT_RESPONSE = 8;
+  RAFT_SNAPSHOT = 9;
+  RAFT_SNAPSHOT_RESPONSE = 10;
+  RAFT_TIMEOUT_NOW = 11;
+}
+
+message RaftEntry {
+  uint64 index = 1;
+  uint64 term = 2;
+  bytes data = 3;
+  uint32 kind = 4;
+}
+
+message RaftSnapshot {
+  uint64 index = 1;
+  uint64 term = 2;
+  repeated uint64 voters = 3;
+  repeated uint64 learners = 4;
+}
+
+message RaftMessage {
+  RaftMessageType type = 1;
+  uint64 from = 2;
+  uint64 to = 3;
+  uint64 term = 4;
+  // Previous log index/term on AppendEntries. Last log index/term on votes.
+  uint64 index = 5;
+  uint64 log_term = 6;
+  uint64 commit = 7;
+  // First index of the conflicting term, or last index + 1 if too short.
+  uint64 hint = 8;
+  uint64 hint_term = 9;
+  uint64 read_id = 10;
+  bool reject = 11;
+  bool force = 12;
+  repeated RaftEntry entries = 13;
+  RaftSnapshot snapshot = 14;
+}
+
+// First chunk identifies sender, recipient, term, snapshot and file count.
+// File chunks use contiguous offsets and sorted basename-only paths.
+// The terminal chunk contains a digest over the framed stream.
+message SnapshotChunk {
+  RaftMessage header = 1;
+  uint32 file_count = 2;
+  string name = 3;
+  uint64 offset = 4;
+  uint64 size = 5;
+  bytes data = 6;
+  fixed32 crc32c = 7;
+  bytes sha256 = 8;
+}

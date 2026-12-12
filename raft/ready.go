@@ -1,0 +1,38 @@
+package raft
+
+// Ready freezes the node until Advance. Repeated calls return the same
+// batch, so a persistence scheduler can inspect the work without consuming it.
+func (n *Node) Ready() (Ready, bool) {
+	if n.frozen {
+		return n.batch, true
+	}
+	if n.hard == n.saved && len(n.messages) == 0 && len(n.immediate) == 0 && n.stable == n.log.last() && n.applied == n.hard.Commit {
+		return Ready{}, false
+	}
+	n.generation++
+	n.frozen = true
+	n.batch = Ready{
+		generation: n.generation,
+		HardState:  n.hard, Entries: n.log.rangeAt(n.stable+1, n.log.last()),
+		Immediate: n.immediate, Messages: n.messages,
+		CommittedEntries: n.log.rangeAt(n.applied+1, n.hard.Commit),
+	}
+	n.messages = nil
+	n.immediate = nil
+	return n.batch, true
+}
+func (n *Node) Advance(rd Ready) {
+	if !n.frozen || rd.generation != n.generation {
+		panic("raft: Advance without matching Ready")
+	}
+	n.saved = n.hard
+	n.stable = n.log.last()
+	n.applied = n.hard.Commit
+	n.batch = Ready{}
+	n.frozen = false
+}
+func (n *Node) mutable() {
+	if n.frozen {
+		panic("raft: input before Advance")
+	}
+}
