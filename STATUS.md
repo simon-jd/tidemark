@@ -7,3 +7,5 @@
 - [ ] T1.5 · All 100 crash cuts passed. The full reference workload awaits the shared host.
 - [x] T2.1–T2.4 · Elections and replication, segmented WAL, checkpoint transfer and recovery.
 - [x] T3.1 · Protocol-only simulation passed 200 seeds × 50,000 events in 5.094 s on one Go scheduler thread. Trace repeatability is checked separately.
+- [x] T4.1 · Branching transactions, atomic replay position, bytewise scans and checkpoint hashing.
+- [x] T4.2 · Log-index session and lease IDs, deduplicated replies, acknowledgement watermarks and leader-local expiration scheduling.

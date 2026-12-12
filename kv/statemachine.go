@@ -171,10 +171,3 @@ func (m *Machine) Apply(index uint64, data []byte) (*pb.Result, error) {
 	m.applied, m.revision, m.clock = index, rev, clock
 	return result, nil
 }
-
-func (m *Machine) execute(b *engine.Batch, index, now uint64, c *pb.Command) (*pb.Result, uint64, error) {
-	if c.GetRegisterSession() != nil {
-		return &pb.Result{Response: &pb.Result_RegisterSession{RegisterSession: &pb.RegisterSessionResponse{ClientId: index, TtlMs: m.opts.SessionTTLMillis}}}, m.revision, nil
-	}
-	return m.transaction(b, c.GetTxn())
-}

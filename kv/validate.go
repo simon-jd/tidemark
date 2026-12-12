@@ -25,6 +25,25 @@ func (m *Machine) Validate(c *pb.Command) error {
 	if c.GetRegisterSession() != nil {
 		return nil
 	}
+	if c.GetExpireLease() != 0 {
+		return nil
+	}
+	h := header(c)
+	if h == nil || h.ClientId == 0 || h.Seq == 0 || h.Seq <= h.AckedSeq {
+		return errors.New("invalid client session header")
+	}
+	if g := c.GetGrant(); g != nil {
+		if g.TtlMs == 0 {
+			return errors.New("nonpositive lease TTL")
+		}
+		return nil
+	}
+	if r := c.GetRevoke(); r != nil {
+		if r.Id == 0 {
+			return errors.New("missing lease ID")
+		}
+		return nil
+	}
 	t := c.GetTxn()
 	if t == nil {
 		return errors.New("unknown command")

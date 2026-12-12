@@ -117,7 +117,7 @@ func (t *transaction) put(p *pb.PutRequest) (*pb.PutResponse, error) {
 			return nil, e
 		}
 		if !ok {
-			return nil, errLeaseNotFound
+			return nil, ErrLeaseNotFound
 		}
 	}
 	prev, e := t.get(p.Key)
@@ -147,7 +147,7 @@ func (t *transaction) del(d *pb.DeleteRangeRequest) (*pb.DeleteRangeResponse, er
 	return &pb.DeleteRangeResponse{Revision: t.revision(), Deleted: uint64(len(keys))}, nil
 }
 
-var errLeaseNotFound = errors.New("LEASE_NOT_FOUND")
+var ErrLeaseNotFound = errors.New("LEASE_NOT_FOUND")
 
 func (m *Machine) transaction(b *engine.Batch, request *pb.TxnRequest) (*pb.Result, uint64, error) {
 	t := transaction{m: m, dirty: make(map[string]change)}
@@ -172,7 +172,7 @@ func (m *Machine) transaction(b *engine.Batch, request *pb.TxnRequest) (*pb.Resu
 		switch {
 		case op.GetPut() != nil:
 			v, e := t.put(op.GetPut())
-			if errors.Is(e, errLeaseNotFound) {
+			if errors.Is(e, ErrLeaseNotFound) {
 				return &pb.Result{Error: e.Error()}, m.revision, nil
 			}
 			if e != nil {
