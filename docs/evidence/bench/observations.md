@@ -37,3 +37,5 @@ The [CSV](trials.csv) contains 120 rows for each system. Tidemark recorded 101,2
 | etcd v3.6.17 executable | `b185e71ff67f3f35661fea57967bca11225b3e6268288fccae0cf5d23aecf8c8` |
 
 Each [HDR file](raw/) accompanies a JSON summary. From the repository root, `make -C bench verify-evidence` checks the ordered inventory, decodes the histograms, reconciles operation counts, CPU ticks and percentiles, then regenerates the reports and plots in a temporary directory.
+
+All the cluster comparisons and recovery trials finished on Linux `7.0.0-42-generic`. A reboot preceded the completed [standalone engine runs](../engine/observations.md) on `7.0.0-48-generic`. Each comparison keeps both systems on the same kernel. No interval includes samples from both kernels.
