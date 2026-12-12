@@ -1,0 +1,51 @@
+{
+  "events_per_seed": 200000,
+  "faults": {
+    "bridge": 4396,
+    "crash": 31154,
+    "delay": 1620491,
+    "duplicate": 100751,
+    "fsync": 3544,
+    "isolate": 4485,
+    "loss": 261601,
+    "membership": 7827,
+    "one_way": 4421,
+    "reply_loss": 25295,
+    "split": 4550,
+    "torn": 17325,
+    "transfer": 2640
+  },
+  "first_failure": {
+    "events": 10003,
+    "failure": "n=2 replied to 4 at 165 before fsync (stable=164)",
+    "seed": 1,
+    "violation": "DurableAppend"
+  },
+  "passes": 0,
+  "seeds": 2000,
+  "tag": "tmbug_no_truncate",
+  "totals": {
+    "account_ops": 0,
+    "acked_writes": 411626,
+    "acknowledged": 574651,
+    "additions": 2583,
+    "checkpoints": 11594,
+    "config_applies": 27448,
+    "elections": 22270,
+    "events": 25548419,
+    "histories": 0,
+    "promotions": 2271,
+    "register_ops": 0,
+    "removals": 2973,
+    "replays": 754869,
+    "restores": 3447,
+    "timeouts": 0
+  },
+  "violations": {
+    "DurableAppend": 45,
+    "LeaderCompleteness": 11,
+    "StateMachineSafety": 1941,
+    "liveness": 3
+  },
+  "workers": 16
+}

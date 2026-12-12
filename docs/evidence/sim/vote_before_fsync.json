@@ -1,0 +1,48 @@
+{
+  "events_per_seed": 200000,
+  "faults": {
+    "bridge": 0,
+    "crash": 0,
+    "delay": 3861,
+    "duplicate": 249,
+    "fsync": 3,
+    "isolate": 2,
+    "loss": 632,
+    "membership": 0,
+    "one_way": 0,
+    "reply_loss": 0,
+    "split": 0,
+    "torn": 2,
+    "transfer": 0
+  },
+  "first_failure": {
+    "events": 76,
+    "failure": "n=1 granted vote term=1 to=3 before fsync, durable={Term:0 Vote:0 Commit:0}",
+    "seed": 1,
+    "violation": "DurableVote"
+  },
+  "passes": 0,
+  "seeds": 2000,
+  "tag": "tmbug_vote_before_fsync",
+  "totals": {
+    "account_ops": 0,
+    "acked_writes": 0,
+    "acknowledged": 0,
+    "additions": 0,
+    "checkpoints": 0,
+    "config_applies": 0,
+    "elections": 0,
+    "events": 143278,
+    "histories": 0,
+    "promotions": 0,
+    "register_ops": 0,
+    "removals": 0,
+    "replays": 0,
+    "restores": 0,
+    "timeouts": 0
+  },
+  "violations": {
+    "DurableVote": 2000
+  },
+  "workers": 16
+}

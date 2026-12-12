@@ -15,6 +15,6 @@
 - [x] T4.4 · KV wire contract frozen at `f2954a4092c3fe3d3e22b442ce709f53e1ffb8af`. Changes to kv.proto must be additive. Client discovery, lost replies, contiguous acknowledgement under concurrency and expiration passed the race detector. The tmctl and faultproxy binaries build.
 - [x] T2.6 · The core supports one membership change at a time. Continuous remove, catch-up and promotion exposed a liveness issue when the next leader removed itself before a promoted survivor learned the configuration. The leader now waits for durable commit acknowledgements from retained voters. The protocol run with rotation passed 200 × 50,000 in 4.597 s before merge.
 - [x] T3.2 · 10,000 seeds × 200,000 events passed. 314,923 histories, zero invariant violations, illegal histories or timeouts. The integrated short run took 16.207 s.
-- [ ] T3.3 · Five independent mutation builds compiled. The short control detected a safety violation in each. Long evidence is still pending.
+- [x] T3.3 · All five compile-time mutations detected on seed 1. Each ran 2,000 seeds, with 9,500 non-passing schedules in total.
 - [ ] T5.1 · Five-process fault harness, twenty directed peer links and five client proxies built. The power-loss path exited with code 86 and recovered the last acknowledged value on a fresh process cluster. Individual two-minute trials are pending.
 - [x] T6.0 · The comparison protocol was committed before any performance trial. The official etcd v3.6.17 Linux archive matched its SHA-256.

@@ -1,0 +1,48 @@
+{
+  "events_per_seed": 200000,
+  "faults": {
+    "bridge": 15882,
+    "crash": 117930,
+    "delay": 8579369,
+    "duplicate": 535791,
+    "fsync": 17835,
+    "isolate": 15803,
+    "loss": 1382404,
+    "membership": 39402,
+    "one_way": 16293,
+    "reply_loss": 125754,
+    "split": 16034,
+    "torn": 67690,
+    "transfer": 13995
+  },
+  "first_failure": {
+    "events": 3648,
+    "failure": "term 3 leader 1 counted replicas for term 2 index 61",
+    "seed": 1,
+    "violation": "CurrentTermCommit"
+  },
+  "passes": 500,
+  "seeds": 2000,
+  "tag": "tmbug_commit_old_term",
+  "totals": {
+    "account_ops": 765768,
+    "acked_writes": 1533982,
+    "acknowledged": 2886633,
+    "additions": 13209,
+    "checkpoints": 87741,
+    "config_applies": 171993,
+    "elections": 88818,
+    "events": 121007851,
+    "histories": 16136,
+    "promotions": 12439,
+    "register_ops": 1557558,
+    "removals": 13754,
+    "replays": 2811038,
+    "restores": 22638,
+    "timeouts": 0
+  },
+  "violations": {
+    "CurrentTermCommit": 1500
+  },
+  "workers": 16
+}

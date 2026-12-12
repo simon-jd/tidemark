@@ -1,0 +1,48 @@
+{
+  "events_per_seed": 200000,
+  "faults": {
+    "bridge": 63,
+    "crash": 72,
+    "delay": 74643,
+    "duplicate": 4583,
+    "fsync": 191,
+    "isolate": 72,
+    "loss": 11844,
+    "membership": 9,
+    "one_way": 68,
+    "reply_loss": 761,
+    "split": 68,
+    "torn": 133,
+    "transfer": 0
+  },
+  "first_failure": {
+    "events": 503,
+    "failure": "n=3 request=503 has 1/5 fresh heartbeat witnesses",
+    "seed": 1,
+    "violation": "ReadBarrier"
+  },
+  "passes": 0,
+  "seeds": 2000,
+  "tag": "tmbug_readindex_no_quorum",
+  "totals": {
+    "account_ops": 0,
+    "acked_writes": 17033,
+    "acknowledged": 17033,
+    "additions": 1,
+    "checkpoints": 0,
+    "config_applies": 30,
+    "elections": 2117,
+    "events": 908117,
+    "histories": 0,
+    "promotions": 1,
+    "register_ops": 0,
+    "removals": 7,
+    "replays": 800,
+    "restores": 0,
+    "timeouts": 0
+  },
+  "violations": {
+    "ReadBarrier": 2000
+  },
+  "workers": 16
+}
