@@ -1,0 +1,178 @@
+syntax = "proto3";
+
+package tidemark.v1;
+
+option go_package = "github.com/simon-jd/tidemark/proto/tidemark/v1;pb";
+
+// All revisions and session IDs are uint64. A JS client should use strings
+// for these fields. Every mutation except registration requires a Session.
+// NOT_LEADER returns FAILED_PRECONDITION with leader and leader-id trailers.
+// SESSION_EXPIRED and SEQUENCE_ACKED return ABORTED (outcome unknown).
+service KV {
+  rpc Range(RangeRequest) returns (RangeResponse);
+  rpc Put(PutRequest) returns (PutResponse);
+  rpc DeleteRange(DeleteRangeRequest) returns (DeleteRangeResponse);
+  rpc Txn(TxnRequest) returns (TxnResponse);
+  rpc RegisterSession(RegisterSessionRequest) returns (RegisterSessionResponse);
+  rpc LeaseGrant(LeaseGrantRequest) returns (LeaseGrantResponse);
+  rpc LeaseKeepAlive(stream LeaseKeepAliveRequest) returns (stream LeaseKeepAliveResponse);
+  rpc LeaseRevoke(LeaseRevokeRequest) returns (LeaseRevokeResponse);
+  rpc Status(StatusRequest) returns (StatusResponse);
+  rpc MemberList(MemberListRequest) returns (MemberListResponse);
+  rpc TransferLeader(TransferLeaderRequest) returns (TransferLeaderResponse);
+  rpc Snapshot(SnapshotRequest) returns (SnapshotResponse);
+}
+
+message Session {
+  uint64 client_id = 1;
+  uint64 seq = 2;
+  // Largest contiguous sequence the client has consumed. Later retries
+  // at or below this watermark will be rejected even after compaction.
+  uint64 acked_seq = 3;
+}
+
+message KeyValue {
+  bytes key = 1;
+  bytes value = 2;
+  uint64 create_revision = 3;
+  uint64 mod_revision = 4;
+  uint64 version = 5;
+  uint64 lease = 6;
+}
+
+message RangeRequest {
+  bytes key = 1;
+  // Empty selects a point. A single NUL means no upper bound.
+  bytes range_end = 2;
+  uint64 limit = 3;
+  bool serializable = 4;
+}
+message RangeResponse {
+  uint64 revision = 1;
+  repeated KeyValue kvs = 2;
+  bool more = 3;
+}
+
+message PutRequest {
+  bytes key = 1;
+  bytes value = 2;
+  uint64 lease = 3;
+  bool prev_kv = 4;
+  Session session = 5;
+}
+message PutResponse {
+  uint64 revision = 1;
+  KeyValue prev_kv = 2;
+}
+message DeleteRangeRequest {
+  bytes key = 1;
+  bytes range_end = 2;
+  Session session = 3;
+}
+message DeleteRangeResponse {
+  uint64 revision = 1;
+  uint64 deleted = 2;
+}
+
+enum CompareTarget {
+  MOD = 0;
+  CREATE = 1;
+  VERSION = 2;
+  VALUE = 3;
+  EXISTS = 4;
+}
+enum CompareResult {
+  EQUAL = 0;
+  NOT_EQUAL = 1;
+  LESS = 2;
+  GREATER = 3;
+}
+message Compare {
+  bytes key = 1;
+  CompareTarget target = 2;
+  CompareResult result = 3;
+  uint64 revision = 4; // for MOD, CREATE and VERSION
+  bytes value = 5;
+  bool exists = 6;
+}
+message RequestOp {
+  oneof request {
+    RangeRequest range = 1;
+    PutRequest put = 2;
+    DeleteRangeRequest delete_range = 3;
+  }
+}
+message ResponseOp {
+  oneof response {
+    RangeResponse range = 1;
+    PutResponse put = 2;
+    DeleteRangeResponse delete_range = 3;
+  }
+}
+message TxnRequest {
+  repeated Compare compare = 1;
+  repeated RequestOp success = 2;
+  repeated RequestOp failure = 3;
+  Session session = 4;
+}
+message TxnResponse {
+  uint64 revision = 1;
+  bool succeeded = 2;
+  repeated ResponseOp responses = 3;
+}
+
+message RegisterSessionRequest {}
+message RegisterSessionResponse {
+  uint64 client_id = 1;
+  uint64 ttl_ms = 2;
+}
+message LeaseGrantRequest { uint64 ttl_ms = 1; Session session = 2; }
+message LeaseGrantResponse { uint64 id = 1; uint64 ttl_ms = 2; }
+message LeaseKeepAliveRequest { uint64 id = 1; }
+message LeaseKeepAliveResponse { uint64 id = 1; uint64 ttl_ms = 2; }
+message LeaseRevokeRequest { uint64 id = 1; Session session = 2; }
+message LeaseRevokeResponse { uint64 revision = 1; uint64 deleted = 2; }
+
+message StatusRequest { bool hash = 1; }
+message StatusResponse {
+  uint64 id = 1;
+  uint64 leader = 2;
+  string leader_endpoint = 3;
+  string role = 4;
+  uint64 term = 5;
+  uint64 commit = 6;
+  uint64 applied = 7;
+  uint64 revision = 8;
+  uint64 snapshot = 9;
+  string hash = 10;
+  uint64 received_snapshot_bytes = 11;
+  uint64 last_index = 12;
+}
+message MemberListRequest {}
+message Member { uint64 id = 1; string endpoint = 2; bool learner = 3; }
+message MemberListResponse { repeated Member members = 1; uint64 leader = 2; }
+message TransferLeaderRequest { uint64 id = 1; }
+message TransferLeaderResponse {}
+message SnapshotRequest {}
+message SnapshotResponse { uint64 index = 1; uint64 term = 2; }
+
+// Internal log payload and session reply. No wall clock is read on apply.
+message Command {
+  uint64 timestamp_ms = 1;
+  oneof operation {
+    TxnRequest txn = 2;
+    RegisterSessionRequest register_session = 3;
+    LeaseGrantRequest grant = 4;
+    LeaseRevokeRequest revoke = 5;
+    uint64 expire_lease = 6;
+  }
+}
+message Result {
+  string error = 1;
+  oneof response {
+    TxnResponse txn = 2;
+    RegisterSessionResponse register_session = 3;
+    LeaseGrantResponse grant = 4;
+    LeaseRevokeResponse revoke = 5;
+  }
+}
