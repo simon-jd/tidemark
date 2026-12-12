@@ -1,0 +1,298 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1040" height="1130" viewBox="0 0 1040 1130" role="img">
+<title>p99 latency versus concurrent clients, median and full range of three trials</title>
+<rect width="1040" height="1130" fill="#f7f9fb"/>
+<g font-family="Arial, Helvetica, sans-serif" font-size="14" fill="#15283b">
+<text x="28" y="42" font-weight="bold" font-size="26">p99 latency (ms)</text>
+<text x="28" y="70" fill="#526779">Medians with observed ranges · Three trials · One host</text>
+<line x1="684" x2="712" y1="39" y2="39" stroke="#00695e" stroke-width="3"/>
+<text x="721" y="44" font-weight="bold" fill="#00695e">Tidemark</text>
+<line x1="844" x2="872" y1="39" y2="39" stroke="#a54916" stroke-width="3"/>
+<text x="881" y="44" font-weight="bold" fill="#a54916">etcd 3.6.17</text>
+<text x="305" y="106" font-size="17" font-weight="bold" text-anchor="middle">256 B per value</text>
+<text x="785" y="106" font-size="17" font-weight="bold" text-anchor="middle">4 KiB per value</text>
+<text x="22" y="192" font-size="16" font-weight="bold">W-A</text>
+<line x1="137" y1="260.0" x2="507" y2="260.0" stroke="#c5d3df"/>
+<text fill="#526779" x="129" y="265.0" text-anchor="end">0.00</text>
+<line x1="137" y1="196.0" x2="507" y2="196.0" stroke="#c5d3df"/>
+<text fill="#526779" x="129" y="201.0" text-anchor="end">550.00</text>
+<line x1="137" y1="132.0" x2="507" y2="132.0" stroke="#c5d3df"/>
+<text fill="#526779" x="129" y="137.0" text-anchor="end">1,100.00</text>
+<path stroke="#00695e" fill="none" d="M145.0,258.58327272727274V258.5693090909091 M140.0,258.58327272727274h10 M140.0,258.5693090909091h10"/>
+<circle cx="145.0" cy="258.57768727272725" r="4.4" fill="#00695e"><title>tidemark · W-A · 256 B · c=1 · 12.223 [12.175–12.295] ms</title></circle>
+<text fill="#506077" x="147.0" y="282" text-anchor="middle">1</text>
+<path stroke="#00695e" fill="none" d="M261.6666666666667,251.91982545454545V236.76462545454547 M256.6666666666667,251.91982545454545h10 M256.6666666666667,236.76462545454547h10"/>
+<circle cx="261.6666666666667" cy="240.96488727272728" r="4.4" fill="#00695e"><title>tidemark · W-A · 256 B · c=8 · 163.583 [69.439–199.679] ms</title></circle>
+<text fill="#506077" x="263.6666666666667" y="282" text-anchor="middle">8</text>
+<path stroke="#00695e" fill="none" d="M378.33333333333337,217.04424727272726V183.74004363636362 M373.33333333333337,217.04424727272726h10 M373.33333333333337,183.74004363636362h10"/>
+<circle cx="378.33333333333337" cy="206.0818618181818" r="4.4" fill="#00695e"><title>tidemark · W-A · 256 B · c=32 · 463.359 [369.151–655.359] ms</title></circle>
+<text fill="#506077" x="380.33333333333337" y="282" text-anchor="middle">32</text>
+<path stroke="#00695e" fill="none" d="M495.0,210.0438109090909V178.19927272727273 M490.0,210.0438109090909h10 M490.0,178.19927272727273h10"/>
+<circle cx="495.0" cy="202.11991272727272" r="4.4" fill="#00695e"><title>tidemark · W-A · 256 B · c=128 · 497.407 [429.311–702.975] ms</title></circle>
+<text fill="#506077" x="497.0" y="282" text-anchor="middle">128</text>
+<polyline stroke="#00695e" points="145.00,258.58 261.67,240.96 378.33,206.08 495.00,202.12" fill="none" stroke-width="2.6"/>
+<path stroke="#a54916" fill="none" d="M149.0,259.5618909090909V259.5253527272727 M144.0,259.5618909090909h10 M144.0,259.5253527272727h10"/>
+<circle cx="149.0" cy="259.53489454545456" r="4.4" fill="#a54916"><title>etcd · W-A · 256 B · c=1 · 3.997 [3.765–4.079] ms</title></circle>
+<path stroke="#a54916" fill="none" d="M265.6666666666667,258.99659636363634V257.67656727272725 M260.6666666666667,258.99659636363634h10 M260.6666666666667,257.67656727272725h10"/>
+<circle cx="265.6666666666667" cy="257.6784290909091" r="4.4" fill="#a54916"><title>etcd · W-A · 256 B · c=8 · 19.951 [8.623–19.967] ms</title></circle>
+<path stroke="#a54916" fill="none" d="M382.33333333333337,257.5760290909091V252.38528 M377.33333333333337,257.5760290909091h10 M377.33333333333337,252.38528h10"/>
+<circle cx="382.33333333333337" cy="252.72785454545453" r="4.4" fill="#a54916"><title>etcd · W-A · 256 B · c=32 · 62.495 [20.831–65.439] ms</title></circle>
+<path stroke="#a54916" fill="none" d="M499.0,257.8646109090909V255.88922181818182 M494.0,257.8646109090909h10 M494.0,255.88922181818182h10"/>
+<circle cx="499.0" cy="257.12546909090906" r="4.4" fill="#a54916"><title>etcd · W-A · 256 B · c=128 · 24.703 [18.351–35.327] ms</title></circle>
+<polyline stroke="#a54916" points="149.00,259.53 265.67,257.68 382.33,252.73 499.00,257.13" fill="none" stroke-width="2.6"/>
+<line x1="615" y1="260.0" x2="985" y2="260.0" stroke="#c5d3df"/>
+<text fill="#526779" x="607" y="265.0" text-anchor="end">0.00</text>
+<line x1="615" y1="196.0" x2="985" y2="196.0" stroke="#c5d3df"/>
+<text fill="#526779" x="607" y="201.0" text-anchor="end">550.00</text>
+<line x1="615" y1="132.0" x2="985" y2="132.0" stroke="#c5d3df"/>
+<text fill="#526779" x="607" y="137.0" text-anchor="end">1,100.00</text>
+<path stroke="#00695e" fill="none" d="M623.0,254.82798545454546V250.96657454545453 M618.0,254.82798545454546h10 M618.0,250.96657454545453h10"/>
+<circle cx="623.0" cy="254.65297454545455" r="4.4" fill="#00695e"><title>tidemark · W-A · 4096 B · c=1 · 45.951 [44.447–77.631] ms</title></circle>
+<text fill="#506077" x="625.0" y="282" text-anchor="middle">1</text>
+<path stroke="#00695e" fill="none" d="M739.6666666666666,252.64965818181818V250.86975999999999 M734.6666666666666,252.64965818181818h10 M734.6666666666666,250.86975999999999h10"/>
+<circle cx="739.6666666666666" cy="252.2624" r="4.4" fill="#00695e"><title>tidemark · W-A · 4096 B · c=8 · 66.495 [63.167–78.463] ms</title></circle>
+<text fill="#506077" x="741.6666666666666" y="282" text-anchor="middle">8</text>
+<path stroke="#00695e" fill="none" d="M856.3333333333334,250.42292363636363V242.63307636363635 M851.3333333333334,250.42292363636363h10 M851.3333333333334,242.63307636363635h10"/>
+<circle cx="856.3333333333334" cy="245.02365090909092" r="4.4" fill="#00695e"><title>tidemark · W-A · 4096 B · c=32 · 128.703 [82.303–149.247] ms</title></circle>
+<text fill="#506077" x="858.3333333333334" y="282" text-anchor="middle">32</text>
+<path stroke="#00695e" fill="none" d="M973.0,200.2729890909091V149.1846981818182 M968.0,200.2729890909091h10 M968.0,149.1846981818182h10"/>
+<circle cx="973.0" cy="181.35691636363634" r="4.4" fill="#00695e"><title>tidemark · W-A · 4096 B · c=128 · 675.839 [513.279–952.319] ms</title></circle>
+<text fill="#506077" x="975.0" y="282" text-anchor="middle">128</text>
+<polyline stroke="#00695e" points="623.00,254.65 739.67,252.26 856.33,245.02 973.00,181.36" fill="none" stroke-width="2.6"/>
+<path stroke="#a54916" fill="none" d="M627.0,259.3121745454545V258.77224727272727 M622.0,259.3121745454545h10 M622.0,258.77224727272727h10"/>
+<circle cx="627.0" cy="259.06408727272725" r="4.4" fill="#a54916"><title>etcd · W-A · 4096 B · c=1 · 8.043 [5.911–10.551] ms</title></circle>
+<path stroke="#a54916" fill="none" d="M743.6666666666666,257.7901381818182V256.52782545454545 M738.6666666666666,257.7901381818182h10 M738.6666666666666,256.52782545454545h10"/>
+<circle cx="743.6666666666666" cy="256.90763636363636" r="4.4" fill="#a54916"><title>etcd · W-A · 4096 B · c=8 · 26.575 [18.991–29.839] ms</title></circle>
+<path stroke="#a54916" fill="none" d="M860.3333333333334,257.7268363636364V256.23365818181816 M855.3333333333334,257.7268363636364h10 M855.3333333333334,256.23365818181816h10"/>
+<circle cx="860.3333333333334" cy="256.6004363636364" r="4.4" fill="#a54916"><title>etcd · W-A · 4096 B · c=32 · 29.215 [19.535–32.367] ms</title></circle>
+<path stroke="#a54916" fill="none" d="M977.0,247.30996363636365V246.04392727272727 M972.0,247.30996363636365h10 M972.0,246.04392727272727h10"/>
+<circle cx="977.0" cy="246.05882181818183" r="4.4" fill="#a54916"><title>etcd · W-A · 4096 B · c=128 · 119.807 [109.055–119.935] ms</title></circle>
+<polyline stroke="#a54916" points="627.00,259.06 743.67,256.91 860.33,256.60 977.00,246.06" fill="none" stroke-width="2.6"/>
+<text x="22" y="383" font-size="16" font-weight="bold">W-B</text>
+<line x1="137" y1="451.0" x2="507" y2="451.0" stroke="#c5d3df"/>
+<text fill="#526779" x="129" y="456.0" text-anchor="end">0.00</text>
+<line x1="137" y1="387.0" x2="507" y2="387.0" stroke="#c5d3df"/>
+<text fill="#526779" x="129" y="392.0" text-anchor="end">100.00</text>
+<line x1="137" y1="323.0" x2="507" y2="323.0" stroke="#c5d3df"/>
+<text fill="#526779" x="129" y="328.0" text-anchor="end">200.00</text>
+<path stroke="#00695e" fill="none" d="M145.0,446.37984V446.34656 M140.0,446.37984h10 M140.0,446.34656h10"/>
+<circle cx="145.0" cy="446.37472" r="4.4" fill="#00695e"><title>tidemark · W-B · 256 B · c=1 · 7.227 [7.219–7.271] ms</title></circle>
+<text fill="#506077" x="147.0" y="473" text-anchor="middle">1</text>
+<path stroke="#00695e" fill="none" d="M261.6666666666667,439.81856V434.01248 M256.6666666666667,439.81856h10 M256.6666666666667,434.01248h10"/>
+<circle cx="261.6666666666667" cy="439.79808" r="4.4" fill="#00695e"><title>tidemark · W-B · 256 B · c=8 · 17.503 [17.471–26.543] ms</title></circle>
+<text fill="#506077" x="263.6666666666667" y="473" text-anchor="middle">8</text>
+<path stroke="#00695e" fill="none" d="M378.33333333333337,416.96288V358.18528000000003 M373.33333333333337,416.96288h10 M373.33333333333337,358.18528000000003h10"/>
+<circle cx="378.33333333333337" cy="406.35424" r="4.4" fill="#00695e"><title>tidemark · W-B · 256 B · c=32 · 69.759 [53.183–145.023] ms</title></circle>
+<text fill="#506077" x="380.33333333333337" y="473" text-anchor="middle">32</text>
+<path stroke="#00695e" fill="none" d="M495.0,426.38368V373.54528 M490.0,426.38368h10 M490.0,373.54528h10"/>
+<circle cx="495.0" cy="399.26815999999997" r="4.4" fill="#00695e"><title>tidemark · W-B · 256 B · c=128 · 80.831 [38.463–121.023] ms</title></circle>
+<text fill="#506077" x="497.0" y="473" text-anchor="middle">128</text>
+<polyline stroke="#00695e" points="145.00,446.37 261.67,439.80 378.33,406.35 495.00,399.27" fill="none" stroke-width="2.6"/>
+<path stroke="#a54916" fill="none" d="M149.0,450.12768V448.61472 M144.0,450.12768h10 M144.0,448.61472h10"/>
+<circle cx="149.0" cy="449.07808" r="4.4" fill="#a54916"><title>etcd · W-B · 256 B · c=1 · 3.003 [1.363–3.727] ms</title></circle>
+<path stroke="#a54916" fill="none" d="M265.6666666666667,448.42016V447.5216 M260.6666666666667,448.42016h10 M260.6666666666667,447.5216h10"/>
+<circle cx="265.6666666666667" cy="448.28448" r="4.4" fill="#a54916"><title>etcd · W-B · 256 B · c=8 · 4.243 [4.031–5.435] ms</title></circle>
+<path stroke="#a54916" fill="none" d="M382.33333333333337,446.30304V441.75904 M377.33333333333337,446.30304h10 M377.33333333333337,441.75904h10"/>
+<circle cx="382.33333333333337" cy="445.97792" r="4.4" fill="#a54916"><title>etcd · W-B · 256 B · c=32 · 7.847 [7.339–14.439] ms</title></circle>
+<path stroke="#a54916" fill="none" d="M499.0,441.3904V433.14208 M494.0,441.3904h10 M494.0,433.14208h10"/>
+<circle cx="499.0" cy="440.27936" r="4.4" fill="#a54916"><title>etcd · W-B · 256 B · c=128 · 16.751 [15.015–27.903] ms</title></circle>
+<polyline stroke="#a54916" points="149.00,449.08 265.67,448.28 382.33,445.98 499.00,440.28" fill="none" stroke-width="2.6"/>
+<line x1="615" y1="451.0" x2="985" y2="451.0" stroke="#c5d3df"/>
+<text fill="#526779" x="607" y="456.0" text-anchor="end">0.00</text>
+<line x1="615" y1="387.0" x2="985" y2="387.0" stroke="#c5d3df"/>
+<text fill="#526779" x="607" y="392.0" text-anchor="end">100.00</text>
+<line x1="615" y1="323.0" x2="985" y2="323.0" stroke="#c5d3df"/>
+<text fill="#526779" x="607" y="328.0" text-anchor="end">200.00</text>
+<path stroke="#00695e" fill="none" d="M623.0,447.176V446.29024 M618.0,447.176h10 M618.0,446.29024h10"/>
+<circle cx="623.0" cy="447.1248" r="4.4" fill="#00695e"><title>tidemark · W-B · 4096 B · c=1 · 6.055 [5.975–7.359] ms</title></circle>
+<text fill="#506077" x="625.0" y="473" text-anchor="middle">1</text>
+<path stroke="#00695e" fill="none" d="M739.6666666666666,439.42944V425.89216 M734.6666666666666,439.42944h10 M734.6666666666666,425.89216h10"/>
+<circle cx="739.6666666666666" cy="434.66784" r="4.4" fill="#00695e"><title>tidemark · W-B · 4096 B · c=8 · 25.519 [18.079–39.231] ms</title></circle>
+<text fill="#506077" x="741.6666666666666" y="473" text-anchor="middle">8</text>
+<path stroke="#00695e" fill="none" d="M856.3333333333334,412.60064V405.82176 M851.3333333333334,412.60064h10 M851.3333333333334,405.82176h10"/>
+<circle cx="856.3333333333334" cy="410.77792" r="4.4" fill="#00695e"><title>tidemark · W-B · 4096 B · c=32 · 62.847 [59.999–70.591] ms</title></circle>
+<text fill="#506077" x="858.3333333333334" y="473" text-anchor="middle">32</text>
+<path stroke="#00695e" fill="none" d="M973.0,396.23712V389.92928 M968.0,396.23712h10 M968.0,389.92928h10"/>
+<circle cx="973.0" cy="392.79648" r="4.4" fill="#00695e"><title>tidemark · W-B · 4096 B · c=128 · 90.943 [85.567–95.423] ms</title></circle>
+<text fill="#506077" x="975.0" y="473" text-anchor="middle">128</text>
+<polyline stroke="#00695e" points="623.00,447.12 739.67,434.67 856.33,410.78 973.00,392.80" fill="none" stroke-width="2.6"/>
+<path stroke="#a54916" fill="none" d="M627.0,449.13952V448.43552 M622.0,449.13952h10 M622.0,448.43552h10"/>
+<circle cx="627.0" cy="449.13824" r="4.4" fill="#a54916"><title>etcd · W-B · 4096 B · c=1 · 2.909 [2.907–4.007] ms</title></circle>
+<path stroke="#a54916" fill="none" d="M743.6666666666666,446.38496V443.43328 M738.6666666666666,446.38496h10 M738.6666666666666,443.43328h10"/>
+<circle cx="743.6666666666666" cy="446.33376" r="4.4" fill="#a54916"><title>etcd · W-B · 4096 B · c=8 · 7.291 [7.211–11.823] ms</title></circle>
+<path stroke="#a54916" fill="none" d="M860.3333333333334,443.94016V441.06272 M855.3333333333334,443.94016h10 M855.3333333333334,441.06272h10"/>
+<circle cx="860.3333333333334" cy="442.1328" r="4.4" fill="#a54916"><title>etcd · W-B · 4096 B · c=32 · 13.855 [11.031–15.527] ms</title></circle>
+<path stroke="#a54916" fill="none" d="M977.0,431.13504V423.47552 M972.0,431.13504h10 M972.0,423.47552h10"/>
+<circle cx="977.0" cy="430.70496" r="4.4" fill="#a54916"><title>etcd · W-B · 4096 B · c=128 · 31.711 [31.039–43.007] ms</title></circle>
+<polyline stroke="#a54916" points="627.00,449.14 743.67,446.33 860.33,442.13 977.00,430.70" fill="none" stroke-width="2.6"/>
+<text x="22" y="574" font-size="16" font-weight="bold">W-C</text>
+<line x1="137" y1="642.0" x2="507" y2="642.0" stroke="#c5d3df"/>
+<text fill="#526779" x="129" y="647.0" text-anchor="end">0.00</text>
+<line x1="137" y1="578.0" x2="507" y2="578.0" stroke="#c5d3df"/>
+<text fill="#526779" x="129" y="583.0" text-anchor="end">1.50</text>
+<line x1="137" y1="514.0" x2="507" y2="514.0" stroke="#c5d3df"/>
+<text fill="#526779" x="129" y="519.0" text-anchor="end">3.00</text>
+<path stroke="#00695e" fill="none" d="M145.0,599.9733333333334V599.8453333333333 M140.0,599.9733333333334h10 M140.0,599.8453333333333h10"/>
+<circle cx="145.0" cy="599.9306666666666" r="4.4" fill="#00695e"><title>tidemark · W-C · 256 B · c=1 · 0.986 [0.985–0.988] ms</title></circle>
+<text fill="#506077" x="147.0" y="664" text-anchor="middle">1</text>
+<path stroke="#00695e" fill="none" d="M261.6666666666667,623.9946666666667V623.2266666666667 M256.6666666666667,623.9946666666667h10 M256.6666666666667,623.2266666666667h10"/>
+<circle cx="261.6666666666667" cy="623.7386666666666" r="4.4" fill="#00695e"><title>tidemark · W-C · 256 B · c=8 · 0.428 [0.422–0.440] ms</title></circle>
+<text fill="#506077" x="263.6666666666667" y="664" text-anchor="middle">8</text>
+<path stroke="#00695e" fill="none" d="M378.33333333333337,600.7413333333334V600.4 M373.33333333333337,600.7413333333334h10 M373.33333333333337,600.4h10"/>
+<circle cx="378.33333333333337" cy="600.528" r="4.4" fill="#00695e"><title>tidemark · W-C · 256 B · c=32 · 0.972 [0.967–0.975] ms</title></circle>
+<text fill="#506077" x="380.33333333333337" y="664" text-anchor="middle">32</text>
+<path stroke="#00695e" fill="none" d="M495.0,548.432V545.616 M490.0,548.432h10 M490.0,545.616h10"/>
+<circle cx="495.0" cy="548.0906666666667" r="4.4" fill="#00695e"><title>tidemark · W-C · 256 B · c=128 · 2.201 [2.193–2.259] ms</title></circle>
+<text fill="#506077" x="497.0" y="664" text-anchor="middle">128</text>
+<polyline stroke="#00695e" points="145.00,599.93 261.67,623.74 378.33,600.53 495.00,548.09" fill="none" stroke-width="2.6"/>
+<path stroke="#a54916" fill="none" d="M149.0,586.8746666666667V586.064 M144.0,586.8746666666667h10 M144.0,586.064h10"/>
+<circle cx="149.0" cy="586.2773333333333" r="4.4" fill="#a54916"><title>etcd · W-C · 256 B · c=1 · 1.306 [1.292–1.311] ms</title></circle>
+<path stroke="#a54916" fill="none" d="M265.6666666666667,592.1226666666666V583.8453333333333 M260.6666666666667,592.1226666666666h10 M260.6666666666667,583.8453333333333h10"/>
+<circle cx="265.6666666666667" cy="590.672" r="4.4" fill="#a54916"><title>etcd · W-C · 256 B · c=8 · 1.203 [1.169–1.363] ms</title></circle>
+<path stroke="#a54916" fill="none" d="M382.33333333333337,599.888V599.632 M377.33333333333337,599.888h10 M377.33333333333337,599.632h10"/>
+<circle cx="382.33333333333337" cy="599.8453333333333" r="4.4" fill="#a54916"><title>etcd · W-C · 256 B · c=32 · 0.988 [0.987–0.993] ms</title></circle>
+<path stroke="#a54916" fill="none" d="M499.0,542.4586666666667V540.752 M494.0,542.4586666666667h10 M494.0,540.752h10"/>
+<circle cx="499.0" cy="541.0933333333334" r="4.4" fill="#a54916"><title>etcd · W-C · 256 B · c=128 · 2.365 [2.333–2.373] ms</title></circle>
+<polyline stroke="#a54916" points="149.00,586.28 265.67,590.67 382.33,599.85 499.00,541.09" fill="none" stroke-width="2.6"/>
+<line x1="615" y1="642.0" x2="985" y2="642.0" stroke="#c5d3df"/>
+<text fill="#526779" x="607" y="647.0" text-anchor="end">0.00</text>
+<line x1="615" y1="578.0" x2="985" y2="578.0" stroke="#c5d3df"/>
+<text fill="#526779" x="607" y="583.0" text-anchor="end">1.50</text>
+<line x1="615" y1="514.0" x2="985" y2="514.0" stroke="#c5d3df"/>
+<text fill="#526779" x="607" y="519.0" text-anchor="end">3.00</text>
+<path stroke="#00695e" fill="none" d="M623.0,598.1386666666667V597.4986666666666 M618.0,598.1386666666667h10 M618.0,597.4986666666666h10"/>
+<circle cx="623.0" cy="598.0533333333333" r="4.4" fill="#00695e"><title>tidemark · W-C · 4096 B · c=1 · 1.030 [1.028–1.043] ms</title></circle>
+<text fill="#506077" x="625.0" y="664" text-anchor="middle">1</text>
+<path stroke="#00695e" fill="none" d="M739.6666666666666,623.952V623.0986666666666 M734.6666666666666,623.952h10 M734.6666666666666,623.0986666666666h10"/>
+<circle cx="739.6666666666666" cy="623.8666666666667" r="4.4" fill="#00695e"><title>tidemark · W-C · 4096 B · c=8 · 0.425 [0.423–0.443] ms</title></circle>
+<text fill="#506077" x="741.6666666666666" y="664" text-anchor="middle">8</text>
+<path stroke="#00695e" fill="none" d="M856.3333333333334,607.3546666666666V605.3493333333333 M851.3333333333334,607.3546666666666h10 M851.3333333333334,605.3493333333333h10"/>
+<circle cx="856.3333333333334" cy="607.312" r="4.4" fill="#00695e"><title>tidemark · W-C · 4096 B · c=32 · 0.813 [0.812–0.859] ms</title></circle>
+<text fill="#506077" x="858.3333333333334" y="664" text-anchor="middle">32</text>
+<path stroke="#00695e" fill="none" d="M973.0,560.976V560.6346666666667 M968.0,560.976h10 M968.0,560.6346666666667h10"/>
+<circle cx="973.0" cy="560.8053333333334" r="4.4" fill="#00695e"><title>tidemark · W-C · 4096 B · c=128 · 1.903 [1.899–1.907] ms</title></circle>
+<text fill="#506077" x="975.0" y="664" text-anchor="middle">128</text>
+<polyline stroke="#00695e" points="623.00,598.05 739.67,623.87 856.33,607.31 973.00,560.81" fill="none" stroke-width="2.6"/>
+<path stroke="#a54916" fill="none" d="M627.0,585.5093333333333V585.1253333333333 M622.0,585.5093333333333h10 M622.0,585.1253333333333h10"/>
+<circle cx="627.0" cy="585.3386666666667" r="4.4" fill="#a54916"><title>etcd · W-C · 4096 B · c=1 · 1.328 [1.324–1.333] ms</title></circle>
+<path stroke="#a54916" fill="none" d="M743.6666666666666,589.776V585.5946666666666 M738.6666666666666,589.776h10 M738.6666666666666,585.5946666666666h10"/>
+<circle cx="743.6666666666666" cy="586.576" r="4.4" fill="#a54916"><title>etcd · W-C · 4096 B · c=8 · 1.299 [1.224–1.322] ms</title></circle>
+<path stroke="#a54916" fill="none" d="M860.3333333333334,602.5333333333333V601.296 M855.3333333333334,602.5333333333333h10 M855.3333333333334,601.296h10"/>
+<circle cx="860.3333333333334" cy="601.3813333333334" r="4.4" fill="#a54916"><title>etcd · W-C · 4096 B · c=32 · 0.952 [0.925–0.954] ms</title></circle>
+<path stroke="#a54916" fill="none" d="M977.0,544.1653333333334V543.3973333333333 M972.0,544.1653333333334h10 M972.0,543.3973333333333h10"/>
+<circle cx="977.0" cy="544.08" r="4.4" fill="#a54916"><title>etcd · W-C · 4096 B · c=128 · 2.295 [2.293–2.311] ms</title></circle>
+<polyline stroke="#a54916" points="627.00,585.34 743.67,586.58 860.33,601.38 977.00,544.08" fill="none" stroke-width="2.6"/>
+<text x="22" y="765" font-size="16" font-weight="bold">W-W</text>
+<line x1="137" y1="833.0" x2="507" y2="833.0" stroke="#c5d3df"/>
+<text fill="#526779" x="129" y="838.0" text-anchor="end">0.00</text>
+<line x1="137" y1="769.0" x2="507" y2="769.0" stroke="#c5d3df"/>
+<text fill="#526779" x="129" y="774.0" text-anchor="end">350.00</text>
+<line x1="137" y1="705.0" x2="507" y2="705.0" stroke="#c5d3df"/>
+<text fill="#526779" x="129" y="710.0" text-anchor="end">700.00</text>
+<path stroke="#00695e" fill="none" d="M145.0,830.4226285714286V827.9357714285715 M140.0,830.4226285714286h10 M140.0,827.9357714285715h10"/>
+<circle cx="145.0" cy="830.3919085714285" r="4.4" fill="#00695e"><title>tidemark · W-W · 256 B · c=1 · 14.263 [14.095–27.695] ms</title></circle>
+<text fill="#506077" x="147.0" y="855" text-anchor="middle">1</text>
+<path stroke="#00695e" fill="none" d="M261.6666666666667,810.2498285714286V803.4855771428571 M256.6666666666667,810.2498285714286h10 M256.6666666666667,803.4855771428571h10"/>
+<circle cx="261.6666666666667" cy="806.7857828571429" r="4.4" fill="#00695e"><title>tidemark · W-W · 256 B · c=8 · 143.359 [124.415–161.407] ms</title></circle>
+<text fill="#506077" x="263.6666666666667" y="855" text-anchor="middle">8</text>
+<path stroke="#00695e" fill="none" d="M378.33333333333337,807.4879542857143V791.5018514285714 M373.33333333333337,807.4879542857143h10 M373.33333333333337,791.5018514285714h10"/>
+<circle cx="378.33333333333337" cy="794.9893028571429" r="4.4" fill="#00695e"><title>tidemark · W-W · 256 B · c=32 · 207.871 [139.519–226.943] ms</title></circle>
+<text fill="#506077" x="380.33333333333337" y="855" text-anchor="middle">32</text>
+<path stroke="#00695e" fill="none" d="M495.0,815.1416228571428V803.4855771428571 M490.0,815.1416228571428h10 M490.0,803.4855771428571h10"/>
+<circle cx="495.0" cy="815.048" r="4.4" fill="#00695e"><title>tidemark · W-W · 256 B · c=128 · 98.175 [97.663–161.407] ms</title></circle>
+<text fill="#506077" x="497.0" y="855" text-anchor="middle">128</text>
+<polyline stroke="#00695e" points="145.00,830.39 261.67,806.79 378.33,794.99 495.00,815.05" fill="none" stroke-width="2.6"/>
+<path stroke="#a54916" fill="none" d="M149.0,832.17952V831.5929142857143 M144.0,832.17952h10 M144.0,831.5929142857143h10"/>
+<circle cx="149.0" cy="832.1773257142858" r="4.4" fill="#a54916"><title>etcd · W-W · 256 B · c=1 · 4.499 [4.487–7.695] ms</title></circle>
+<path stroke="#a54916" fill="none" d="M265.6666666666667,830.9214628571428V828.7374171428571 M260.6666666666667,830.9214628571428h10 M260.6666666666667,828.7374171428571h10"/>
+<circle cx="265.6666666666667" cy="829.0007314285714" r="4.4" fill="#a54916"><title>etcd · W-W · 256 B · c=8 · 21.871 [11.367–23.311] ms</title></circle>
+<path stroke="#a54916" fill="none" d="M382.33333333333337,830.8029714285715V824.83744 M377.33333333333337,830.8029714285715h10 M377.33333333333337,824.83744h10"/>
+<circle cx="382.33333333333337" cy="828.5530971428572" r="4.4" fill="#a54916"><title>etcd · W-W · 256 B · c=32 · 24.319 [12.015–44.639] ms</title></circle>
+<path stroke="#a54916" fill="none" d="M499.0,829.2816V823.3862857142857 M494.0,829.2816h10 M494.0,823.3862857142857h10"/>
+<circle cx="499.0" cy="829.22016" r="4.4" fill="#a54916"><title>etcd · W-W · 256 B · c=128 · 20.671 [20.335–52.575] ms</title></circle>
+<polyline stroke="#a54916" points="149.00,832.18 265.67,829.00 382.33,828.55 499.00,829.22" fill="none" stroke-width="2.6"/>
+<line x1="615" y1="833.0" x2="985" y2="833.0" stroke="#c5d3df"/>
+<text fill="#526779" x="607" y="838.0" text-anchor="end">0.00</text>
+<line x1="615" y1="769.0" x2="985" y2="769.0" stroke="#c5d3df"/>
+<text fill="#526779" x="607" y="774.0" text-anchor="end">350.00</text>
+<line x1="615" y1="705.0" x2="985" y2="705.0" stroke="#c5d3df"/>
+<text fill="#526779" x="607" y="710.0" text-anchor="end">700.00</text>
+<path stroke="#00695e" fill="none" d="M623.0,828.6379428571429V812.4382628571428 M618.0,828.6379428571429h10 M618.0,812.4382628571428h10"/>
+<circle cx="623.0" cy="826.27104" r="4.4" fill="#00695e"><title>tidemark · W-W · 4096 B · c=1 · 36.799 [23.855–112.447] ms</title></circle>
+<text fill="#506077" x="625.0" y="855" text-anchor="middle">1</text>
+<path stroke="#00695e" fill="none" d="M739.6666666666666,805.54528V796.3936457142858 M734.6666666666666,805.54528h10 M734.6666666666666,796.3936457142858h10"/>
+<circle cx="739.6666666666666" cy="796.4404571428571" r="4.4" fill="#00695e"><title>tidemark · W-W · 4096 B · c=8 · 199.935 [150.143–200.191] ms</title></circle>
+<text fill="#506077" x="741.6666666666666" y="855" text-anchor="middle">8</text>
+<path stroke="#00695e" fill="none" d="M856.3333333333334,822.3622857142857V778.4648685714286 M851.3333333333334,822.3622857142857h10 M851.3333333333334,778.4648685714286h10"/>
+<circle cx="856.3333333333334" cy="785.1120914285714" r="4.4" fill="#00695e"><title>tidemark · W-W · 4096 B · c=32 · 261.887 [58.175–298.239] ms</title></circle>
+<text fill="#506077" x="858.3333333333334" y="855" text-anchor="middle">32</text>
+<path stroke="#00695e" fill="none" d="M973.0,763.8597028571429V731.7938742857143 M968.0,763.8597028571429h10 M968.0,731.7938742857143h10"/>
+<circle cx="973.0" cy="739.0496457142857" r="4.4" fill="#00695e"><title>tidemark · W-W · 4096 B · c=128 · 513.791 [378.111–553.471] ms</title></circle>
+<text fill="#506077" x="975.0" y="855" text-anchor="middle">128</text>
+<polyline stroke="#00695e" points="623.00,826.27 739.67,796.44 856.33,785.11 973.00,739.05" fill="none" stroke-width="2.6"/>
+<path stroke="#a54916" fill="none" d="M627.0,831.7911314285715V830.9799771428571 M622.0,831.7911314285715h10 M622.0,830.9799771428571h10"/>
+<circle cx="627.0" cy="831.68288" r="4.4" fill="#a54916"><title>etcd · W-W · 4096 B · c=1 · 7.203 [6.611–11.047] ms</title></circle>
+<path stroke="#a54916" fill="none" d="M743.6666666666666,827.1399771428571V818.1960685714286 M738.6666666666666,827.1399771428571h10 M738.6666666666666,818.1960685714286h10"/>
+<circle cx="743.6666666666666" cy="826.7742628571428" r="4.4" fill="#a54916"><title>etcd · W-W · 4096 B · c=8 · 34.047 [32.047–80.959] ms</title></circle>
+<path stroke="#a54916" fill="none" d="M860.3333333333334,829.5975771428572V816.0193371428571 M855.3333333333334,829.5975771428572h10 M855.3333333333334,816.0193371428571h10"/>
+<circle cx="860.3333333333334" cy="818.0439314285715" r="4.4" fill="#a54916"><title>etcd · W-W · 4096 B · c=32 · 81.791 [18.607–92.863] ms</title></circle>
+<path stroke="#a54916" fill="none" d="M977.0,824.5741257142857V805.1473828571428 M972.0,824.5741257142857h10 M972.0,805.1473828571428h10"/>
+<circle cx="977.0" cy="817.6811428571428" r="4.4" fill="#a54916"><title>etcd · W-W · 4096 B · c=128 · 83.775 [46.079–152.319] ms</title></circle>
+<polyline stroke="#a54916" points="627.00,831.68 743.67,826.77 860.33,818.04 977.00,817.68" fill="none" stroke-width="2.6"/>
+<text x="22" y="956" font-size="16" font-weight="bold">W-T</text>
+<line x1="137" y1="1024.0" x2="507" y2="1024.0" stroke="#c5d3df"/>
+<text fill="#526779" x="129" y="1029.0" text-anchor="end">0.00</text>
+<line x1="137" y1="960.0" x2="507" y2="960.0" stroke="#c5d3df"/>
+<text fill="#526779" x="129" y="965.0" text-anchor="end">1,000.00</text>
+<line x1="137" y1="896.0" x2="507" y2="896.0" stroke="#c5d3df"/>
+<text fill="#526779" x="129" y="901.0" text-anchor="end">2,000.00</text>
+<path stroke="#00695e" fill="none" d="M145.0,1019.33472V1016.115264 M140.0,1019.33472h10 M140.0,1016.115264h10"/>
+<circle cx="145.0" cy="1019.125824" r="4.4" fill="#00695e"><title>tidemark · W-T · 256 B · c=1 · 76.159 [72.895–123.199] ms</title></circle>
+<text fill="#506077" x="147.0" y="1046" text-anchor="middle">1</text>
+<path stroke="#00695e" fill="none" d="M261.6666666666667,1015.34112V1014.407232 M256.6666666666667,1015.34112h10 M256.6666666666667,1014.407232h10"/>
+<circle cx="261.6666666666667" cy="1015.021632" r="4.4" fill="#00695e"><title>tidemark · W-T · 256 B · c=8 · 140.287 [135.295–149.887] ms</title></circle>
+<text fill="#506077" x="263.6666666666667" y="1046" text-anchor="middle">8</text>
+<path stroke="#00695e" fill="none" d="M378.33333333333337,1006.911552V1004.912704 M373.33333333333337,1006.911552h10 M373.33333333333337,1004.912704h10"/>
+<circle cx="378.33333333333337" cy="1006.829632" r="4.4" fill="#00695e"><title>tidemark · W-T · 256 B · c=32 · 268.287 [267.007–298.239] ms</title></circle>
+<text fill="#506077" x="380.33333333333337" y="1046" text-anchor="middle">32</text>
+<path stroke="#00695e" fill="none" d="M495.0,992.1168V985.5632 M490.0,992.1168h10 M490.0,985.5632h10"/>
+<circle cx="495.0" cy="990.937152" r="4.4" fill="#00695e"><title>tidemark · W-T · 256 B · c=128 · 516.607 [498.175–600.575] ms</title></circle>
+<text fill="#506077" x="497.0" y="1046" text-anchor="middle">128</text>
+<polyline stroke="#00695e" points="145.00,1019.13 261.67,1015.02 378.33,1006.83 495.00,990.94" fill="none" stroke-width="2.6"/>
+<path stroke="#a54916" fill="none" d="M149.0,1023.210048V1023.077952 M144.0,1023.210048h10 M144.0,1023.077952h10"/>
+<circle cx="149.0" cy="1023.12608" r="4.4" fill="#a54916"><title>etcd · W-T · 256 B · c=1 · 13.655 [12.343–14.407] ms</title></circle>
+<path stroke="#a54916" fill="none" d="M265.6666666666667,1021.954112V1020.700736 M260.6666666666667,1021.954112h10 M260.6666666666667,1020.700736h10"/>
+<circle cx="265.6666666666667" cy="1021.7104" r="4.4" fill="#a54916"><title>etcd · W-T · 256 B · c=8 · 35.775 [31.967–51.551] ms</title></circle>
+<path stroke="#a54916" fill="none" d="M382.33333333333337,1020.44064V1019.064384 M377.33333333333337,1020.44064h10 M377.33333333333337,1019.064384h10"/>
+<circle cx="382.33333333333337" cy="1019.914304" r="4.4" fill="#a54916"><title>etcd · W-T · 256 B · c=32 · 63.839 [55.615–77.119] ms</title></circle>
+<path stroke="#a54916" fill="none" d="M499.0,1019.1504V1016.34464 M494.0,1019.1504h10 M494.0,1016.34464h10"/>
+<circle cx="499.0" cy="1018.912832" r="4.4" fill="#a54916"><title>etcd · W-T · 256 B · c=128 · 79.487 [75.775–119.615] ms</title></circle>
+<polyline stroke="#a54916" points="149.00,1023.13 265.67,1021.71 382.33,1019.91 499.00,1018.91" fill="none" stroke-width="2.6"/>
+<line x1="615" y1="1024.0" x2="985" y2="1024.0" stroke="#c5d3df"/>
+<text fill="#526779" x="607" y="1029.0" text-anchor="end">0.00</text>
+<line x1="615" y1="960.0" x2="985" y2="960.0" stroke="#c5d3df"/>
+<text fill="#526779" x="607" y="965.0" text-anchor="end">1,000.00</text>
+<line x1="615" y1="896.0" x2="985" y2="896.0" stroke="#c5d3df"/>
+<text fill="#526779" x="607" y="901.0" text-anchor="end">2,000.00</text>
+<path stroke="#00695e" fill="none" d="M623.0,1018.183744V1016.873024 M618.0,1018.183744h10 M618.0,1016.873024h10"/>
+<circle cx="623.0" cy="1017.434176" r="4.4" fill="#00695e"><title>tidemark · W-T · 4096 B · c=1 · 102.591 [90.879–111.359] ms</title></circle>
+<text fill="#506077" x="625.0" y="1046" text-anchor="middle">1</text>
+<path stroke="#00695e" fill="none" d="M739.6666666666666,1014.341696V1010.786368 M734.6666666666666,1014.341696h10 M734.6666666666666,1010.786368h10"/>
+<circle cx="739.6666666666666" cy="1012.981824" r="4.4" fill="#00695e"><title>tidemark · W-T · 4096 B · c=8 · 172.159 [150.911–206.463] ms</title></circle>
+<text fill="#506077" x="741.6666666666666" y="1046" text-anchor="middle">8</text>
+<path stroke="#00695e" fill="none" d="M856.3333333333334,1000.210496V988.643392 M851.3333333333334,1000.210496h10 M851.3333333333334,988.643392h10"/>
+<circle cx="856.3333333333334" cy="990.838848" r="4.4" fill="#00695e"><title>tidemark · W-T · 4096 B · c=32 · 518.143 [371.711–552.447] ms</title></circle>
+<text fill="#506077" x="858.3333333333334" y="1046" text-anchor="middle">32</text>
+<path stroke="#00695e" fill="none" d="M973.0,971.014208V959.905856 M968.0,971.014208h10 M968.0,959.905856h10"/>
+<circle cx="973.0" cy="966.7216" r="4.4" fill="#00695e"><title>tidemark · W-T · 4096 B · c=128 · 894.975 [827.903–1,001.471] ms</title></circle>
+<text fill="#506077" x="975.0" y="1046" text-anchor="middle">128</text>
+<polyline stroke="#00695e" points="623.00,1017.43 739.67,1012.98 856.33,990.84 973.00,966.72" fill="none" stroke-width="2.6"/>
+<path stroke="#a54916" fill="none" d="M627.0,1022.974528V1022.68832 M622.0,1022.974528h10 M622.0,1022.68832h10"/>
+<circle cx="627.0" cy="1022.889024" r="4.4" fill="#a54916"><title>etcd · W-T · 4096 B · c=1 · 17.359 [16.023–20.495] ms</title></circle>
+<path stroke="#a54916" fill="none" d="M743.6666666666666,1020.23584V1016.729664 M738.6666666666666,1020.23584h10 M738.6666666666666,1016.729664h10"/>
+<circle cx="743.6666666666666" cy="1018.65888" r="4.4" fill="#a54916"><title>etcd · W-T · 4096 B · c=8 · 83.455 [58.815–113.599] ms</title></circle>
+<path stroke="#a54916" fill="none" d="M860.3333333333334,1016.266816V1014.702144 M855.3333333333334,1016.266816h10 M855.3333333333334,1014.702144h10"/>
+<circle cx="860.3333333333334" cy="1014.759488" r="4.4" fill="#a54916"><title>etcd · W-T · 4096 B · c=32 · 144.383 [120.831–145.279] ms</title></circle>
+<path stroke="#a54916" fill="none" d="M977.0,1008.590912V1007.525952 M972.0,1008.590912h10 M972.0,1007.525952h10"/>
+<circle cx="977.0" cy="1008.566336" r="4.4" fill="#a54916"><title>etcd · W-T · 4096 B · c=128 · 241.151 [240.767–257.407] ms</title></circle>
+<polyline stroke="#a54916" points="627.00,1022.89 743.67,1018.66 860.33,1014.76 977.00,1008.57" fill="none" stroke-width="2.6"/>
+<text x="520" y="1105" font-size="16" text-anchor="middle">Concurrent clients (categorical)</text></g></svg>
