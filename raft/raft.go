@@ -26,6 +26,7 @@ type Node struct {
 	matches         []uint64
 	dirty, announce bool
 
+	pendingSnapshot     *Snapshot
 	immediate, messages []Message
 	frozen              bool
 	batch               Ready
@@ -243,6 +244,8 @@ func (n *Node) Step(m Message) error {
 			n.send(Message{Type: MsgHeartbeatResp, To: m.From, Reject: true})
 		case MsgApp:
 			n.send(Message{Type: MsgAppResp, To: m.From, Reject: true, Index: m.Index})
+		case MsgSnap:
+			n.send(Message{Type: MsgSnapResp, To: m.From, Reject: true, Index: m.Index})
 		}
 		return nil
 	}
@@ -251,6 +254,13 @@ func (n *Node) Step(m Message) error {
 		n.countVote(m)
 	case MsgApp:
 		return n.receiveAppend(m)
+	case MsgSnap:
+		return n.receiveSnapshot(m)
+	case MsgSnapResp:
+		if n.role == Leader {
+			n.active[m.From] = n.now
+			n.snapshotResponse(m)
+		}
 	case MsgHeartbeat:
 		n.follow(m.Term, m.From)
 		if t, ok := n.log.term(m.Index); ok && t == m.LogTerm {

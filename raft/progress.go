@@ -135,6 +135,7 @@ func (n *Node) sendApp(id uint64, p *tracker) {
 		return
 	}
 	if p.Next <= n.log.base.Index {
+		n.sendSnapshot(id, p)
 		return
 	}
 	for p.Inflight < n.maxInflight && p.Next <= n.log.last() {
@@ -186,7 +187,9 @@ func (n *Node) heartbeatResponse(m Message) {
 	}
 	// A lost probe or a lost tail in a full pipeline must not permanently
 	// stall replication. Heartbeat replies never advance Match by themselves.
-	if p.State == Probe && p.Paused && n.now-p.sentAt >= uint64(n.heartbeat) {
+	if p.State == SnapshotState && n.now-p.sentAt >= uint64(n.election) {
+		p.probe(p.Match + 1)
+	} else if p.State == Probe && p.Paused && n.now-p.sentAt >= uint64(n.heartbeat) {
 		p.Paused = false
 	} else if p.State == Replicate && p.Inflight > 0 && n.now-p.sentAt >= uint64(max(1, n.election/2)) {
 		p.probe(p.Match + 1)

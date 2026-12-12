@@ -14,9 +14,10 @@ func (n *Node) Ready() (Ready, bool) {
 	n.frozen = true
 	n.batch = Ready{
 		generation: n.generation,
-		HardState:  n.hard, Entries: n.log.rangeAt(n.stable+1, n.log.last()),
+		Snapshot:   n.pendingSnapshot,
+		HardState:  n.hard, Entries: n.log.rangeAt(max(n.stable, n.log.base.Index)+1, n.log.last()),
 		Immediate: n.immediate, Messages: n.messages,
-		CommittedEntries: n.log.rangeAt(n.applied+1, n.hard.Commit),
+		CommittedEntries: n.log.rangeAt(max(n.applied, n.log.base.Index)+1, n.hard.Commit),
 	}
 	n.messages = nil
 	n.immediate = nil
@@ -26,6 +27,7 @@ func (n *Node) Advance(rd Ready) {
 	if !n.frozen || rd.generation != n.generation {
 		panic("raft: Advance without matching Ready")
 	}
+	n.pendingSnapshot = nil
 	n.saved = n.hard
 	n.stable = n.log.last()
 	n.applied = n.hard.Commit
