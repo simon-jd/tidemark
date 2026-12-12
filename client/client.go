@@ -31,6 +31,8 @@ type Options struct {
 	Endpoints []string
 	Attempt   time.Duration // timeout of one RPC; the caller controls the total deadline
 	Dialer    func(context.Context, string) (net.Conn, error)
+	// OnTransportRetry may be called concurrently. Logical retries keep their original identity.
+	OnTransportRetry func()
 }
 
 type Client struct {
@@ -215,6 +217,9 @@ func call[T any](ctx context.Context, c *Client, leader bool, f rpc[T]) (*T, err
 				hint = fields[2]
 			}
 		case codes.Unavailable, codes.DeadlineExceeded, codes.Canceled:
+			if c.opts.OnTransportRetry != nil {
+				c.opts.OnTransportRetry()
+			}
 		default:
 			if !errors.Is(e, context.DeadlineExceeded) && !errors.Is(e, context.Canceled) {
 				return nil, e

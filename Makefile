@@ -23,7 +23,7 @@ sim-short:
 sim-long:
 	bash scripts/sim-long.sh
 chaos: build
-	$(GO) run ./chaos/cmd/chaosrun
+	TM_DATA=$(TM_DATA) $(GO) run ./chaos/cmd/chaosrun $(CHAOS_ARGS)
 bench:
 	$(MAKE) -C bench
 
