@@ -1,0 +1,41 @@
+{
+  "events_per_seed": 200000,
+  "faults": {
+    "bridge": 306680,
+    "crash": 2281295,
+    "delay": 126189373,
+    "duplicate": 7884115,
+    "fsync": 271466,
+    "isolate": 307768,
+    "loss": 20348496,
+    "membership": 604424,
+    "one_way": 307544,
+    "reply_loss": 1959662,
+    "split": 308453,
+    "torn": 1275090,
+    "transfer": 211981
+  },
+  "first_failure": null,
+  "passes": 10000,
+  "seeds": 10000,
+  "tag": "",
+  "totals": {
+    "account_ops": 14811382,
+    "acked_writes": 21953087,
+    "acknowledged": 45039876,
+    "additions": 199563,
+    "checkpoints": 1192461,
+    "config_applies": 2238884,
+    "elections": 1521934,
+    "events": 2000000000,
+    "histories": 314923,
+    "promotions": 196864,
+    "register_ops": 30158494,
+    "removals": 207997,
+    "replays": 53961150,
+    "restores": 339689,
+    "timeouts": 0
+  },
+  "violations": {},
+  "workers": 16
+}
