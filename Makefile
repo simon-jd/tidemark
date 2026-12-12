@@ -37,3 +37,8 @@ sim-mutations:
 	@set -e; for bug in vote_ignores_log commit_old_term no_truncate vote_before_fsync readindex_no_quorum; do \
 		BUG=$$bug bash scripts/sim-long.sh; \
 	done
+
+.PHONY: check-campaigns
+check-campaigns:
+	python3 -B -m unittest discover -s scripts
+	python3 -B scripts/check_campaigns.py

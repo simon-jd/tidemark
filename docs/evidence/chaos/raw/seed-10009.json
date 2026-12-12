@@ -1,0 +1,254 @@
+{
+  "seed": 10009,
+  "mode": "mixed",
+  "started_utc": "2026-12-12T09:38:48.399119975Z",
+  "duration_ms": 180000,
+  "quiet_ms": 15000,
+  "faults": [
+    {
+      "kind": "isolate",
+      "start_ms": 15000,
+      "end_ms": 17446,
+      "leader": 5,
+      "links": [
+        "1-5",
+        "2-5",
+        "3-5",
+        "4-5",
+        "5-1",
+        "5-2",
+        "5-3",
+        "5-4"
+      ]
+    },
+    {
+      "kind": "split",
+      "start_ms": 24375,
+      "end_ms": 26885,
+      "leader": 1,
+      "links": [
+        "1-2",
+        "1-3",
+        "1-4",
+        "2-1",
+        "2-5",
+        "3-1",
+        "3-5",
+        "4-1",
+        "4-5",
+        "5-2",
+        "5-3",
+        "5-4"
+      ]
+    },
+    {
+      "kind": "reply-loss",
+      "start_ms": 33750,
+      "end_ms": 34409,
+      "leader": 4,
+      "targets": [
+        4
+      ],
+      "dropped_replies": 117
+    },
+    {
+      "kind": "rolling",
+      "start_ms": 43125,
+      "end_ms": 46448,
+      "leader": 4,
+      "targets": [
+        2,
+        1,
+        4,
+        5,
+        3
+      ]
+    },
+    {
+      "kind": "kill",
+      "start_ms": 52500,
+      "end_ms": 54807,
+      "leader": 2,
+      "targets": [
+        2
+      ]
+    },
+    {
+      "kind": "bridge",
+      "start_ms": 61875,
+      "end_ms": 64116,
+      "leader": 4,
+      "links": [
+        "1-2",
+        "1-3",
+        "2-1",
+        "2-4",
+        "3-1",
+        "3-4",
+        "4-2",
+        "4-3"
+      ]
+    },
+    {
+      "pending_wal_bytes": 207,
+      "truncated_bytes": 207,
+      "kind": "powerloss",
+      "start_ms": 71250,
+      "end_ms": 74026,
+      "leader": 4,
+      "targets": [
+        5
+      ]
+    },
+    {
+      "kind": "pause",
+      "start_ms": 80625,
+      "end_ms": 84284,
+      "leader": 4,
+      "targets": [
+        1
+      ]
+    },
+    {
+      "kind": "kill",
+      "start_ms": 90000,
+      "end_ms": 93063,
+      "leader": 4,
+      "targets": [
+        2
+      ]
+    },
+    {
+      "kind": "bridge",
+      "start_ms": 99375,
+      "end_ms": 103110,
+      "leader": 4,
+      "links": [
+        "2-3",
+        "2-5",
+        "3-2",
+        "3-4",
+        "4-3",
+        "4-5",
+        "5-2",
+        "5-4"
+      ]
+    },
+    {
+      "kind": "pause",
+      "start_ms": 108750,
+      "end_ms": 111655,
+      "leader": 4,
+      "targets": [
+        4
+      ]
+    },
+    {
+      "kind": "rolling",
+      "start_ms": 118125,
+      "end_ms": 122523,
+      "leader": 3,
+      "targets": [
+        1,
+        3,
+        5,
+        2,
+        4
+      ]
+    },
+    {
+      "kind": "split",
+      "start_ms": 127500,
+      "end_ms": 130005,
+      "leader": 5,
+      "links": [
+        "1-2",
+        "1-5",
+        "2-1",
+        "2-3",
+        "2-4",
+        "3-2",
+        "3-5",
+        "4-2",
+        "4-5",
+        "5-1",
+        "5-3",
+        "5-4"
+      ]
+    },
+    {
+      "kind": "isolate",
+      "start_ms": 136875,
+      "end_ms": 140103,
+      "leader": 1,
+      "links": [
+        "1-2",
+        "1-3",
+        "1-4",
+        "1-5",
+        "2-1",
+        "3-1",
+        "4-1",
+        "5-1"
+      ]
+    },
+    {
+      "pending_wal_bytes": 84,
+      "truncated_bytes": 84,
+      "kind": "powerloss",
+      "start_ms": 146250,
+      "end_ms": 149981,
+      "leader": 2,
+      "targets": [
+        2
+      ]
+    },
+    {
+      "kind": "reply-loss",
+      "start_ms": 155625,
+      "end_ms": 156284,
+      "leader": 5,
+      "targets": [
+        5
+      ],
+      "dropped_replies": 128
+    }
+  ],
+  "completed": 46552,
+  "unknown": 0,
+  "rpc_transport_retries": 1252,
+  "register_ops": 34913,
+  "account_ops": 11639,
+  "acked_writes": 17104,
+  "epochs": 91,
+  "histories": 913,
+  "timeouts": 0,
+  "applied": 32589,
+  "kv_sha256": "55d5cfad35ce0a11393bd71397b85d571e1ad741f96910089b113bdaa887b300",
+  "balances": [
+    {
+      "Value": 47,
+      "Version": 1489
+    },
+    {
+      "Value": 127,
+      "Version": 1500
+    },
+    {
+      "Value": 244,
+      "Version": 1458
+    },
+    {
+      "Value": 73,
+      "Version": 1498
+    },
+    {
+      "Value": 9,
+      "Version": 1498
+    }
+  ],
+  "linearizable": true,
+  "acknowledged_preserved": true,
+  "conserved": true,
+  "same_hash": true
+}

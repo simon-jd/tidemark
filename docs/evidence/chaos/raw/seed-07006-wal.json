@@ -1,0 +1,156 @@
+{
+  "seed": 7006,
+  "mode": "powerloss",
+  "started_utc": "2026-12-12T09:12:32.710583286Z",
+  "duration_ms": 120000,
+  "quiet_ms": 15000,
+  "faults": [
+    {
+      "pending_wal_bytes": 122,
+      "truncated_bytes": 122,
+      "kind": "powerloss",
+      "start_ms": 15000,
+      "end_ms": 19078,
+      "leader": 4,
+      "targets": [
+        1
+      ]
+    },
+    {
+      "pending_wal_bytes": 369,
+      "truncated_bytes": 369,
+      "kind": "powerloss",
+      "start_ms": 24000,
+      "end_ms": 27290,
+      "leader": 4,
+      "targets": [
+        4
+      ]
+    },
+    {
+      "pending_wal_bytes": 65,
+      "truncated_bytes": 65,
+      "kind": "powerloss",
+      "start_ms": 33000,
+      "end_ms": 36953,
+      "leader": 1,
+      "targets": [
+        1
+      ]
+    },
+    {
+      "pending_wal_bytes": 65,
+      "truncated_bytes": 65,
+      "kind": "powerloss",
+      "start_ms": 42000,
+      "end_ms": 45391,
+      "leader": 4,
+      "targets": [
+        5
+      ]
+    },
+    {
+      "pending_wal_bytes": 253,
+      "truncated_bytes": 253,
+      "kind": "powerloss",
+      "start_ms": 51000,
+      "end_ms": 53667,
+      "leader": 4,
+      "targets": [
+        4
+      ]
+    },
+    {
+      "pending_wal_bytes": 149,
+      "truncated_bytes": 149,
+      "kind": "powerloss",
+      "start_ms": 60000,
+      "end_ms": 62840,
+      "leader": 2,
+      "targets": [
+        4
+      ]
+    },
+    {
+      "pending_wal_bytes": 65,
+      "truncated_bytes": 65,
+      "kind": "powerloss",
+      "start_ms": 69000,
+      "end_ms": 72737,
+      "leader": 2,
+      "targets": [
+        4
+      ]
+    },
+    {
+      "pending_wal_bytes": 84,
+      "truncated_bytes": 84,
+      "kind": "powerloss",
+      "start_ms": 78000,
+      "end_ms": 81804,
+      "leader": 2,
+      "targets": [
+        2
+      ]
+    },
+    {
+      "pending_wal_bytes": 272,
+      "truncated_bytes": 272,
+      "kind": "powerloss",
+      "start_ms": 87000,
+      "end_ms": 90946,
+      "leader": 1,
+      "targets": [
+        4
+      ]
+    },
+    {
+      "pending_wal_bytes": 233,
+      "truncated_bytes": 233,
+      "kind": "powerloss",
+      "start_ms": 96000,
+      "end_ms": 99830,
+      "leader": 1,
+      "targets": [
+        1
+      ]
+    }
+  ],
+  "completed": 30695,
+  "unknown": 0,
+  "rpc_transport_retries": 1361,
+  "register_ops": 23022,
+  "account_ops": 7673,
+  "acked_writes": 11365,
+  "epochs": 60,
+  "histories": 602,
+  "timeouts": 0,
+  "applied": 21565,
+  "kv_sha256": "03e9d7e4fb48c2a11c933b75d25cc1c0fa422aee20c04058fe92fc26d10fd33b",
+  "balances": [
+    {
+      "Value": 80,
+      "Version": 971
+    },
+    {
+      "Value": 75,
+      "Version": 972
+    },
+    {
+      "Value": 63,
+      "Version": 1009
+    },
+    {
+      "Value": 225,
+      "Version": 997
+    },
+    {
+      "Value": 57,
+      "Version": 994
+    }
+  ],
+  "linearizable": true,
+  "acknowledged_preserved": true,
+  "conserved": true,
+  "same_hash": true
+}

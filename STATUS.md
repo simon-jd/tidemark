@@ -20,3 +20,4 @@
 - [x] T6.0 · The comparison protocol was committed before any performance trial. The official etcd v3.6.17 Linux archive matched its SHA-256.
 - [x] T2.6 administration · The optional local member socket supports learner addition, promotion and removal, including recovery after promotion and checkpoint.
 - [x] T4.3 optional Watch · A separate, opt-in change stream replays complete local revisions in a bounded buffer. The original KV service schema remains unchanged. Stream replay, expired cursors, deduplicated transactions and lease-driven deletion passed under the race detector.
+- [x] T5.2 · All 30 mixed trials passed the four checks across 480 fault windows, 1,345,708 logical operations, 494,153 acknowledged mutations and 26,482 histories. No unresolved calls or checker timeouts. All 60 power cuts discarded real dirty tails totaling 7,550 bytes. The separate dirty-WAL control discarded 1,677 bytes in ten cuts.
