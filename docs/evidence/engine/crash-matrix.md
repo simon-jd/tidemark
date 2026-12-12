@@ -42,3 +42,26 @@ The initial single-seed check at seed 47 completed all 5,000 steps,
 including 98 crashes and 22 compactions. The full sweep is pending.
 
 These are filesystem-model results. Physical power loss is outside this test.
+
+## Additional checkpoint and concurrency checks
+
+The race detector passed the concurrent read and checkpoint tests. Four
+additional interrupted checkpoint operations covered linking the second
+SST, copying the manifest, renaming CURRENT and syncing its directory.
+All four recovered the source and left no durable CURRENT in the target.
+A published checkpoint also reopened with its original contents after the
+source was overwritten and compacted. A real filesystem test compared
+inodes and found sharing only for immutable SSTs.
+
+With a paused manual scheduler, 180 writes crossed the small memtable
+threshold. Synchronous assistance limited the backlog to three immutable
+memtables after each completed write and the callback queue to one. This
+bounds queued tables, not total process memory. An oversized batch can
+exceed the nominal memtable size. Indexes and Bloom filters remain resident,
+open snapshots retain old versions, and compactions temporarily hold both
+input and output tables. The amp driver records the actual process RSS high
+water mark.
+
+~~~sh
+go test -race ./engine -run 'TestConcurrent|TestMergeSnapshot|TestCheckpoint|TestPowerCutDuringCheckpoint|TestBackpressure'
+~~~
