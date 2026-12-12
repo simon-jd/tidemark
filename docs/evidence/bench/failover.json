@@ -1,0 +1,217 @@
+{
+  "samples": [
+    {
+      "trial": 1,
+      "leader_killed": 1,
+      "leader_elected": 3,
+      "until_ack_us": 1692283,
+      "revision": 1
+    },
+    {
+      "trial": 2,
+      "leader_killed": 3,
+      "leader_elected": 1,
+      "until_ack_us": 1294083,
+      "revision": 2
+    },
+    {
+      "trial": 3,
+      "leader_killed": 1,
+      "leader_elected": 3,
+      "until_ack_us": 1100334,
+      "revision": 3
+    },
+    {
+      "trial": 4,
+      "leader_killed": 3,
+      "leader_elected": 2,
+      "until_ack_us": 1299850,
+      "revision": 4
+    },
+    {
+      "trial": 5,
+      "leader_killed": 2,
+      "leader_elected": 3,
+      "until_ack_us": 1606887,
+      "revision": 5
+    },
+    {
+      "trial": 6,
+      "leader_killed": 3,
+      "leader_elected": 1,
+      "until_ack_us": 2014033,
+      "revision": 6
+    },
+    {
+      "trial": 7,
+      "leader_killed": 1,
+      "leader_elected": 2,
+      "until_ack_us": 1196849,
+      "revision": 7
+    },
+    {
+      "trial": 8,
+      "leader_killed": 2,
+      "leader_elected": 1,
+      "until_ack_us": 1097276,
+      "revision": 8
+    },
+    {
+      "trial": 9,
+      "leader_killed": 1,
+      "leader_elected": 3,
+      "until_ack_us": 1910414,
+      "revision": 9
+    },
+    {
+      "trial": 10,
+      "leader_killed": 3,
+      "leader_elected": 1,
+      "until_ack_us": 1397083,
+      "revision": 10
+    },
+    {
+      "trial": 11,
+      "leader_killed": 1,
+      "leader_elected": 2,
+      "until_ack_us": 1195806,
+      "revision": 11
+    },
+    {
+      "trial": 12,
+      "leader_killed": 2,
+      "leader_elected": 1,
+      "until_ack_us": 1703555,
+      "revision": 12
+    },
+    {
+      "trial": 13,
+      "leader_killed": 1,
+      "leader_elected": 3,
+      "until_ack_us": 1199087,
+      "revision": 13
+    },
+    {
+      "trial": 14,
+      "leader_killed": 3,
+      "leader_elected": 2,
+      "until_ack_us": 1196438,
+      "revision": 14
+    },
+    {
+      "trial": 15,
+      "leader_killed": 2,
+      "leader_elected": 3,
+      "until_ack_us": 1401820,
+      "revision": 15
+    },
+    {
+      "trial": 16,
+      "leader_killed": 3,
+      "leader_elected": 1,
+      "until_ack_us": 1293942,
+      "revision": 16
+    },
+    {
+      "trial": 17,
+      "leader_killed": 1,
+      "leader_elected": 3,
+      "until_ack_us": 1815370,
+      "revision": 17
+    },
+    {
+      "trial": 18,
+      "leader_killed": 3,
+      "leader_elected": 1,
+      "until_ack_us": 1603265,
+      "revision": 18
+    },
+    {
+      "trial": 19,
+      "leader_killed": 1,
+      "leader_elected": 3,
+      "until_ack_us": 1094028,
+      "revision": 19
+    },
+    {
+      "trial": 20,
+      "leader_killed": 3,
+      "leader_elected": 1,
+      "until_ack_us": 1894873,
+      "revision": 20
+    },
+    {
+      "trial": 21,
+      "leader_killed": 1,
+      "leader_elected": 2,
+      "until_ack_us": 1503001,
+      "revision": 21
+    },
+    {
+      "trial": 22,
+      "leader_killed": 2,
+      "leader_elected": 1,
+      "until_ack_us": 1706764,
+      "revision": 22
+    },
+    {
+      "trial": 23,
+      "leader_killed": 1,
+      "leader_elected": 2,
+      "until_ack_us": 1092763,
+      "revision": 23
+    },
+    {
+      "trial": 24,
+      "leader_killed": 2,
+      "leader_elected": 1,
+      "until_ack_us": 1189911,
+      "revision": 24
+    },
+    {
+      "trial": 25,
+      "leader_killed": 1,
+      "leader_elected": 3,
+      "until_ack_us": 1095808,
+      "revision": 25
+    },
+    {
+      "trial": 26,
+      "leader_killed": 3,
+      "leader_elected": 1,
+      "until_ack_us": 1908995,
+      "revision": 26
+    },
+    {
+      "trial": 27,
+      "leader_killed": 1,
+      "leader_elected": 2,
+      "until_ack_us": 1126794,
+      "revision": 27
+    },
+    {
+      "trial": 28,
+      "leader_killed": 2,
+      "leader_elected": 1,
+      "until_ack_us": 1504232,
+      "revision": 28
+    },
+    {
+      "trial": 29,
+      "leader_killed": 1,
+      "leader_elected": 2,
+      "until_ack_us": 1803778,
+      "revision": 29
+    },
+    {
+      "trial": 30,
+      "leader_killed": 2,
+      "leader_elected": 3,
+      "until_ack_us": 1404089,
+      "revision": 30
+    }
+  ],
+  "p50_us": 1397083,
+  "p95_us": 1910414,
+  "max_us": 2014033
+}

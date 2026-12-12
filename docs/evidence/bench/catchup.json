@@ -1,0 +1,11 @@
+{
+  "follower": 3,
+  "user_bytes": 2147483648,
+  "operations": 8192,
+  "offline_us": 300000316,
+  "until_applied_us": 5989926,
+  "received_snapshot_bytes": 2114837765,
+  "target_index": 8194,
+  "snapshot_index": 8066,
+  "kv_sha256": "ea693ed153dfb33677ca9a1bbef364b95617e6a586dd972feb9993c6e346da33"
+}
