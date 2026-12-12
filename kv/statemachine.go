@@ -38,6 +38,7 @@ func ordinal(n uint64) []byte               { return order.AppendUint64(nil, n) 
 
 type Options struct {
 	Engine           engine.Options
+	Observe          func(uint64, []Change)
 	MaxKeyBytes      int
 	MaxValueBytes    int
 	MaxEntryBytes    int
@@ -62,6 +63,7 @@ func (o *Options) defaults() {
 
 type Machine struct {
 	opts                     Options
+	changes                  []Change
 	db                       *engine.DB
 	applied, revision, clock uint64
 }
@@ -145,6 +147,7 @@ func (m *Machine) Apply(index uint64, data []byte) (*pb.Result, error) {
 		return nil, fmt.Errorf("KV log gap: expected %d, got %d", m.applied+1, index)
 	}
 	clock, rev := m.clock, m.revision
+	m.changes = nil
 	b := new(engine.Batch)
 	var result *pb.Result
 	if len(data) != 0 {
@@ -168,6 +171,11 @@ func (m *Machine) Apply(index uint64, data []byte) (*pb.Result, error) {
 	if err := m.db.Apply(b); err != nil {
 		return nil, err
 	}
+	previous := m.revision
 	m.applied, m.revision, m.clock = index, rev, clock
+	if m.opts.Observe != nil && rev > previous {
+		m.opts.Observe(rev, m.changes)
+		m.changes = nil
+	}
 	return result, nil
 }

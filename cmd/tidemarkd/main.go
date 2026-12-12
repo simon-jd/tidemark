@@ -44,6 +44,7 @@ func run() error {
 	flag.Uint64Var(&c.SnapshotEntries, "snapshot-entries", 32768, "entries between automatic checkpoints")
 	flag.Uint64Var(&c.SnapshotBytes, "snapshot-bytes", 96<<20, "applied log bytes between checkpoints")
 	flag.IntVar(&c.MaxBatch, "max-batch", 256, "maximum queued calls per Ready group")
+	flag.IntVar(&c.WatchBytes, "watch-bytes", 0, "retained change payload bytes for the optional Watch stream")
 	faultfs := flag.Bool("faultfs", false, "enable simulated loss of dirty file tails (tests only)")
 	socket := flag.String("control", "", "private Unix socket for fault injection")
 	adminSocket := flag.String("admin-socket", "", "optional private Unix socket for member changes")

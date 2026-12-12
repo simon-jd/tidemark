@@ -42,6 +42,7 @@ func (m *Machine) revoke(b *engine.Batch, id uint64, expiration bool) (*pb.Resul
 		err := m.db.Scan(lo, hi, func(k, _ []byte) bool {
 			b.Delete(k)
 			b.Delete(dataKey(k[len(lo):]))
+			m.note(k[len(lo):], nil)
 			count++
 			return true
 		})

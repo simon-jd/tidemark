@@ -32,6 +32,7 @@ type Config struct {
 	Tick                           time.Duration
 	SnapshotEntries, SnapshotBytes uint64
 	MaxBatch                       int
+	WatchBytes                     int
 	KV                             kv.Options
 }
 
@@ -83,7 +84,7 @@ func (c *Config) defaults() error {
 	if c.Tick == 0 {
 		c.Tick = 100 * time.Millisecond
 	}
-	if c.Tick < 0 || c.MaxBatch < 0 {
+	if c.Tick < 0 || c.MaxBatch < 0 || c.WatchBytes < 0 {
 		return errors.New("negative tick or batch size")
 	}
 	if c.MaxBatch == 0 {

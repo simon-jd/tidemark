@@ -18,3 +18,5 @@
 - [x] T3.3 · All five compile-time mutations detected on seed 1. Each ran 2,000 seeds, with 9,500 non-passing schedules in total.
 - [ ] T5.1 · Five-process fault harness, twenty directed peer links and five client proxies built. The power-loss path exited with code 86 and recovered the last acknowledged value on a fresh process cluster. Individual two-minute trials are pending.
 - [x] T6.0 · The comparison protocol was committed before any performance trial. The official etcd v3.6.17 Linux archive matched its SHA-256.
+- [x] T2.6 administration · The optional local member socket supports learner addition, promotion and removal, including recovery after promotion and checkpoint.
+- [x] T4.3 optional Watch · A separate, opt-in change stream replays complete local revisions in a bounded buffer. The original KV service schema remains unchanged. Stream replay, expired cursors, deduplicated transactions and lease-driven deletion passed under the race detector.

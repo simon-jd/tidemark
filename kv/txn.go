@@ -84,6 +84,7 @@ func (t *transaction) flush(b *engine.Batch) error {
 	for _, k := range keys {
 		c := t.dirty[k]
 		raw := []byte(k)
+		t.m.note(raw, c.after)
 		if a, z := c.before.GetLease(), c.after.GetLease(); a != z {
 			if a != 0 {
 				b.Delete(attachment(a, raw))

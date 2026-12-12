@@ -84,7 +84,7 @@ func (g *cluster) launch(id uint64) {
 	g.done[id] = done
 	g.stop[id] = cancel
 	g.admins[id] = new(Admin)
-	c := Config{Admin: g.admins[id], Learners: g.learners, ID: id, Data: "node", FS: g.disks[id], Peers: g.peers, Dialer: g.dial, Tick: 10 * time.Millisecond, KV: kv.Options{SessionTTLMillis: 60000}, SnapshotEntries: 12}
+	c := Config{WatchBytes: 4096, Admin: g.admins[id], Learners: g.learners, ID: id, Data: "node", FS: g.disks[id], Peers: g.peers, Dialer: g.dial, Tick: 10 * time.Millisecond, KV: kv.Options{SessionTTLMillis: 60000}, SnapshotEntries: 12}
 	go func() { done <- Serve(ctx, l, c) }()
 }
 func (g *cluster) halt(id uint64) {

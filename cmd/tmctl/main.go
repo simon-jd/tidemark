@@ -23,7 +23,7 @@ const usage = `tmctl [--endpoints host:port,...] [--timeout 10s] COMMAND
   get KEY [END]       put KEY VALUE [LEASE-ID]       del KEY [END]
   txn JSON|-|@FILE    lease grant DURATION          lease keepalive|revoke ID
   status              members                       transfer-leader ID
-  snapshot
+  snapshot              watch [START-REVISION]
   --admin-socket PATH member add-learner|promote|remove ID
 
 Use '-' for stdin. Transaction byte fields (including keys) are base64.
@@ -71,6 +71,33 @@ func run(seeds string, timeout time.Duration, args []string) error {
 	defer c.Close()
 	ctx, cancel := context.WithTimeout(context.Background(), timeout)
 	defer cancel()
+	if len(args) > 0 && args[0] == "watch" {
+		if len(args) > 2 {
+			return errors.New(usage)
+		}
+		var from uint64
+		if len(args) == 2 {
+			from, e = strconv.ParseUint(args[1], 10, 64)
+			if e != nil {
+				return e
+			}
+		}
+		stream, e := c.Watch(ctx, from)
+		if e != nil {
+			return e
+		}
+		for {
+			entry, e := stream.Recv()
+			if e != nil {
+				return e
+			}
+			b, e := protojson.Marshal(entry)
+			if e != nil {
+				return e
+			}
+			fmt.Println(string(b))
+		}
+	}
 	res, e := command(ctx, c, args)
 	if e != nil {
 		return e

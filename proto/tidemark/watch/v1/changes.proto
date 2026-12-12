@@ -1,0 +1,26 @@
+syntax = "proto3";
+
+package tidemark.watch.v1;
+option go_package = "github.com/simon-jd/tidemark/proto/tidemark/watch/v1;watchpb";
+import "proto/tidemark/v1/kv.proto";
+
+// This optional local stream is separate from the frozen KV protocol.
+// One message is one applied revision. On OUT_OF_RANGE, take a fresh
+// linearizable Range and subscribe from that revision plus one.
+service ChangeFeed {
+  rpc Watch(WatchRequest) returns (stream Revision);
+}
+
+message WatchRequest {
+  // Inclusive. Zero starts after the latest locally applied revision.
+  uint64 start_revision = 1;
+}
+message Change {
+  bytes key = 1;
+  bool deleted = 2;
+  tidemark.v1.KeyValue kv = 3;
+}
+message Revision {
+  uint64 revision = 1;
+  repeated Change changes = 2;
+}

@@ -11,6 +11,7 @@ import (
 
 	"github.com/simon-jd/tidemark/kv"
 	pb "github.com/simon-jd/tidemark/proto/tidemark/v1"
+	watchpb "github.com/simon-jd/tidemark/proto/tidemark/watch/v1"
 	"github.com/simon-jd/tidemark/raft"
 	"google.golang.org/grpc"
 	"google.golang.org/grpc/codes"
@@ -26,6 +27,7 @@ type node struct {
 	ctx          context.Context
 	config       Config
 	disk         *storage
+	feed         *feed
 	core         *raft.Node
 	net          *transport
 	calls        chan *call
@@ -59,6 +61,11 @@ func Serve(parent context.Context, lis net.Listener, c Config) (err error) {
 	if err = c.defaults(); err != nil {
 		return err
 	}
+	var changes *feed
+	if c.WatchBytes > 0 {
+		changes = newFeed(c.WatchBytes)
+		c.KV.Observe = changes.append
+	}
 	disk, e := openStorage(c)
 	if e != nil {
 		return e
@@ -71,7 +78,7 @@ func Serve(parent context.Context, lis net.Listener, c Config) (err error) {
 	}
 	ctx, cancel := context.WithCancel(parent)
 	defer cancel()
-	n := &node{ctx: ctx, config: c, core: core, disk: disk, calls: make(chan *call, 1024), messages: make(chan *envelope, 1024), fatal: make(chan error, 1), start: time.Now(), proposals: map[uint64]proposal{}, pendingReads: map[uint64]*call{}}
+	n := &node{feed: changes, ctx: ctx, config: c, core: core, disk: disk, calls: make(chan *call, 1024), messages: make(chan *envelope, 1024), fatal: make(chan error, 1), start: time.Now(), proposals: map[uint64]proposal{}, pendingReads: map[uint64]*call{}}
 	n.net, e = n.connect()
 	if e != nil {
 		return e
@@ -80,6 +87,10 @@ func Serve(parent context.Context, lis net.Listener, c Config) (err error) {
 	server := grpc.NewServer(grpc.WaitForHandlers(true), grpc.MaxRecvMsgSize(MaxRPCBytes), grpc.MaxSendMsgSize(MaxRPCBytes))
 	pb.RegisterKVServer(server, n)
 	pb.RegisterRaftServer(server, n)
+	if changes != nil {
+		changes.reset(disk.db.Revision())
+		watchpb.RegisterChangeFeedServer(server, changes)
+	}
 	go func() {
 		if e := server.Serve(lis); e != nil {
 			n.fail(e)
@@ -170,6 +181,9 @@ func (n *node) drain(src *envelope) error {
 		}
 		if err := n.disk.save(r, path); err != nil {
 			return err
+		}
+		if r.Snapshot != nil && n.feed != nil {
+			n.feed.reset(n.disk.db.Revision())
 		}
 		for _, m := range r.Messages {
 			if src == nil || !src.take(m) {
