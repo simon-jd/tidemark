@@ -149,6 +149,7 @@ func run() error {
 	start := flag.Int("start", 1, "first trial number (1-based)")
 	count := flag.Int("count", 0, "trial count, default to end")
 	list := flag.Bool("list", false, "print ordered trial names")
+	check := flag.Bool("verify", false, "verify existing full-duration JSON and HDR records without starting servers")
 	flag.Parse()
 	samples := series()
 	if *list {
@@ -157,11 +158,20 @@ func run() error {
 		}
 		return nil
 	}
-	if o.root == "" || *start < 1 || *count < 0 || *start > len(samples) || *start-1+*count > len(samples) {
+	if o.root == "" && !*check || *start < 1 || *count < 0 || *start > len(samples) || *start-1+*count > len(samples) {
 		return errors.New("set root and a valid interval")
 	}
 	if *count == 0 {
 		*count = len(samples) - *start + 1
+	}
+	if *check {
+		for _, t := range samples[*start-1 : *start-1+*count] {
+			if e := verify(o.out, t); e != nil {
+				return fmt.Errorf("%s: %w", t.name(), e)
+			}
+		}
+		fmt.Printf("validated %d JSON and HDR pairs\n", *count)
+		return nil
 	}
 	rate, e := cluster.ClockRate()
 	if e != nil || rate == 0 {

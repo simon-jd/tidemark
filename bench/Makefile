@@ -7,6 +7,7 @@ build:
 test:
 	$(GO) test ./...
 	$(GO) vet ./...
+	python3 -B -m unittest test_score
 fetch:
 	bash etcd/fetch.sh
 list: build
