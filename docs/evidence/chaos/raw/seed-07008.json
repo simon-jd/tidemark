@@ -1,0 +1,146 @@
+{
+  "seed": 7008,
+  "mode": "reply-loss",
+  "started_utc": "2026-12-12T08:02:59.914864994Z",
+  "duration_ms": 120000,
+  "quiet_ms": 15000,
+  "faults": [
+    {
+      "kind": "reply-loss",
+      "start_ms": 15000,
+      "end_ms": 15668,
+      "leader": 5,
+      "targets": [
+        5
+      ],
+      "dropped_replies": 96
+    },
+    {
+      "kind": "reply-loss",
+      "start_ms": 24000,
+      "end_ms": 24691,
+      "leader": 5,
+      "targets": [
+        5
+      ],
+      "dropped_replies": 78
+    },
+    {
+      "kind": "reply-loss",
+      "start_ms": 33000,
+      "end_ms": 33692,
+      "leader": 5,
+      "targets": [
+        5
+      ],
+      "dropped_replies": 62
+    },
+    {
+      "kind": "reply-loss",
+      "start_ms": 42000,
+      "end_ms": 42709,
+      "leader": 5,
+      "targets": [
+        5
+      ],
+      "dropped_replies": 84
+    },
+    {
+      "kind": "reply-loss",
+      "start_ms": 51000,
+      "end_ms": 51703,
+      "leader": 5,
+      "targets": [
+        5
+      ],
+      "dropped_replies": 71
+    },
+    {
+      "kind": "reply-loss",
+      "start_ms": 60000,
+      "end_ms": 60692,
+      "leader": 5,
+      "targets": [
+        5
+      ],
+      "dropped_replies": 80
+    },
+    {
+      "kind": "reply-loss",
+      "start_ms": 69000,
+      "end_ms": 69701,
+      "leader": 5,
+      "targets": [
+        5
+      ],
+      "dropped_replies": 92
+    },
+    {
+      "kind": "reply-loss",
+      "start_ms": 78000,
+      "end_ms": 78708,
+      "leader": 5,
+      "targets": [
+        5
+      ],
+      "dropped_replies": 85
+    },
+    {
+      "kind": "reply-loss",
+      "start_ms": 87000,
+      "end_ms": 87674,
+      "leader": 5,
+      "targets": [
+        5
+      ],
+      "dropped_replies": 81
+    },
+    {
+      "kind": "reply-loss",
+      "start_ms": 96000,
+      "end_ms": 96700,
+      "leader": 5,
+      "targets": [
+        5
+      ],
+      "dropped_replies": 67
+    }
+  ],
+  "completed": 12221,
+  "unknown": 0,
+  "rpc_transport_retries": 798,
+  "register_ops": 9166,
+  "account_ops": 3055,
+  "acked_writes": 4417,
+  "epochs": 24,
+  "histories": 240,
+  "timeouts": 0,
+  "applied": 9037,
+  "kv_sha256": "4b9558cfd7844238e88c88d31b78e1d18b1a9dbea6296d57fb4debbcf9251641",
+  "balances": [
+    {
+      "Value": 150,
+      "Version": 400
+    },
+    {
+      "Value": 74,
+      "Version": 402
+    },
+    {
+      "Value": 1,
+      "Version": 404
+    },
+    {
+      "Value": 170,
+      "Version": 390
+    },
+    {
+      "Value": 105,
+      "Version": 369
+    }
+  ],
+  "linearizable": true,
+  "acknowledged_preserved": true,
+  "conserved": true,
+  "same_hash": true
+}

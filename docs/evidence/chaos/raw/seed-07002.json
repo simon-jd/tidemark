@@ -1,0 +1,206 @@
+{
+  "seed": 7002,
+  "mode": "isolate",
+  "started_utc": "2026-12-12T07:50:49.606841132Z",
+  "duration_ms": 120000,
+  "quiet_ms": 15000,
+  "faults": [
+    {
+      "kind": "isolate",
+      "start_ms": 15000,
+      "end_ms": 17774,
+      "leader": 1,
+      "links": [
+        "1-2",
+        "1-3",
+        "1-4",
+        "1-5",
+        "2-1",
+        "3-1",
+        "4-1",
+        "5-1"
+      ]
+    },
+    {
+      "kind": "isolate",
+      "start_ms": 24000,
+      "end_ms": 26392,
+      "leader": 3,
+      "links": [
+        "1-3",
+        "2-3",
+        "3-1",
+        "3-2",
+        "3-4",
+        "3-5",
+        "4-3",
+        "5-3"
+      ]
+    },
+    {
+      "kind": "isolate",
+      "start_ms": 33000,
+      "end_ms": 35425,
+      "leader": 2,
+      "links": [
+        "1-2",
+        "2-1",
+        "2-3",
+        "2-4",
+        "2-5",
+        "3-2",
+        "4-2",
+        "5-2"
+      ]
+    },
+    {
+      "kind": "isolate",
+      "start_ms": 42000,
+      "end_ms": 44932,
+      "leader": 4,
+      "links": [
+        "1-4",
+        "2-4",
+        "3-4",
+        "4-1",
+        "4-2",
+        "4-3",
+        "4-5",
+        "5-4"
+      ]
+    },
+    {
+      "kind": "isolate",
+      "start_ms": 51000,
+      "end_ms": 53975,
+      "leader": 1,
+      "links": [
+        "1-2",
+        "1-3",
+        "1-4",
+        "1-5",
+        "2-1",
+        "3-1",
+        "4-1",
+        "5-1"
+      ]
+    },
+    {
+      "kind": "isolate",
+      "start_ms": 60000,
+      "end_ms": 63203,
+      "leader": 2,
+      "links": [
+        "1-2",
+        "2-1",
+        "2-3",
+        "2-4",
+        "2-5",
+        "3-2",
+        "4-2",
+        "5-2"
+      ]
+    },
+    {
+      "kind": "isolate",
+      "start_ms": 69001,
+      "end_ms": 72447,
+      "leader": 4,
+      "links": [
+        "1-4",
+        "2-4",
+        "3-4",
+        "4-1",
+        "4-2",
+        "4-3",
+        "4-5",
+        "5-4"
+      ]
+    },
+    {
+      "kind": "isolate",
+      "start_ms": 78000,
+      "end_ms": 80706,
+      "leader": 5,
+      "links": [
+        "1-5",
+        "2-5",
+        "3-5",
+        "4-5",
+        "5-1",
+        "5-2",
+        "5-3",
+        "5-4"
+      ]
+    },
+    {
+      "kind": "isolate",
+      "start_ms": 87000,
+      "end_ms": 89974,
+      "leader": 1,
+      "links": [
+        "1-2",
+        "1-3",
+        "1-4",
+        "1-5",
+        "2-1",
+        "3-1",
+        "4-1",
+        "5-1"
+      ]
+    },
+    {
+      "kind": "isolate",
+      "start_ms": 96000,
+      "end_ms": 98976,
+      "leader": 5,
+      "links": [
+        "1-5",
+        "2-5",
+        "3-5",
+        "4-5",
+        "5-1",
+        "5-2",
+        "5-3",
+        "5-4"
+      ]
+    }
+  ],
+  "completed": 29804,
+  "unknown": 0,
+  "rpc_transport_retries": 150,
+  "register_ops": 22352,
+  "account_ops": 7452,
+  "acked_writes": 10926,
+  "epochs": 59,
+  "histories": 592,
+  "timeouts": 0,
+  "applied": 20873,
+  "kv_sha256": "7db1cdadcd4ec0b224bf59bfbd32b9f43a6ee8b7aded88e02eecde1286bb4332",
+  "balances": [
+    {
+      "Value": 62,
+      "Version": 947
+    },
+    {
+      "Value": 416,
+      "Version": 987
+    },
+    {
+      "Value": 21,
+      "Version": 955
+    },
+    {
+      "Value": 0,
+      "Version": 960
+    },
+    {
+      "Value": 1,
+      "Version": 954
+    }
+  ],
+  "linearizable": true,
+  "acknowledged_preserved": true,
+  "conserved": true,
+  "same_hash": true
+}

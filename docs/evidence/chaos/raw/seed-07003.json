@@ -1,0 +1,206 @@
+{
+  "seed": 7003,
+  "mode": "bridge",
+  "started_utc": "2026-12-12T07:52:51.193253821Z",
+  "duration_ms": 120000,
+  "quiet_ms": 15000,
+  "faults": [
+    {
+      "kind": "bridge",
+      "start_ms": 15000,
+      "end_ms": 17803,
+      "leader": 1,
+      "links": [
+        "1-2",
+        "1-4",
+        "2-1",
+        "2-5",
+        "4-1",
+        "4-5",
+        "5-2",
+        "5-4"
+      ]
+    },
+    {
+      "kind": "bridge",
+      "start_ms": 24000,
+      "end_ms": 26131,
+      "leader": 1,
+      "links": [
+        "1-3",
+        "1-5",
+        "3-1",
+        "3-4",
+        "4-3",
+        "4-5",
+        "5-1",
+        "5-4"
+      ]
+    },
+    {
+      "kind": "bridge",
+      "start_ms": 33000,
+      "end_ms": 35998,
+      "leader": 1,
+      "links": [
+        "1-4",
+        "1-5",
+        "3-4",
+        "3-5",
+        "4-1",
+        "4-3",
+        "5-1",
+        "5-3"
+      ]
+    },
+    {
+      "kind": "bridge",
+      "start_ms": 42000,
+      "end_ms": 45546,
+      "leader": 1,
+      "links": [
+        "1-3",
+        "1-5",
+        "2-3",
+        "2-5",
+        "3-1",
+        "3-2",
+        "5-1",
+        "5-2"
+      ]
+    },
+    {
+      "kind": "bridge",
+      "start_ms": 51000,
+      "end_ms": 53898,
+      "leader": 1,
+      "links": [
+        "2-3",
+        "2-5",
+        "3-2",
+        "3-4",
+        "4-3",
+        "4-5",
+        "5-2",
+        "5-4"
+      ]
+    },
+    {
+      "kind": "bridge",
+      "start_ms": 60000,
+      "end_ms": 62859,
+      "leader": 1,
+      "links": [
+        "1-2",
+        "1-5",
+        "2-1",
+        "2-4",
+        "4-2",
+        "4-5",
+        "5-1",
+        "5-4"
+      ]
+    },
+    {
+      "kind": "bridge",
+      "start_ms": 69000,
+      "end_ms": 72789,
+      "leader": 1,
+      "links": [
+        "1-3",
+        "1-4",
+        "2-3",
+        "2-4",
+        "3-1",
+        "3-2",
+        "4-1",
+        "4-2"
+      ]
+    },
+    {
+      "kind": "bridge",
+      "start_ms": 78000,
+      "end_ms": 80525,
+      "leader": 1,
+      "links": [
+        "1-2",
+        "1-4",
+        "2-1",
+        "2-3",
+        "3-2",
+        "3-4",
+        "4-1",
+        "4-3"
+      ]
+    },
+    {
+      "kind": "bridge",
+      "start_ms": 87000,
+      "end_ms": 90113,
+      "leader": 1,
+      "links": [
+        "1-3",
+        "1-5",
+        "3-1",
+        "3-4",
+        "4-3",
+        "4-5",
+        "5-1",
+        "5-4"
+      ]
+    },
+    {
+      "kind": "bridge",
+      "start_ms": 96000,
+      "end_ms": 99408,
+      "leader": 1,
+      "links": [
+        "1-3",
+        "1-5",
+        "3-1",
+        "3-4",
+        "4-3",
+        "4-5",
+        "5-1",
+        "5-4"
+      ]
+    }
+  ],
+  "completed": 27372,
+  "unknown": 0,
+  "rpc_transport_retries": 0,
+  "register_ops": 20528,
+  "account_ops": 6844,
+  "acked_writes": 9938,
+  "epochs": 54,
+  "histories": 541,
+  "timeouts": 0,
+  "applied": 18872,
+  "kv_sha256": "aeb40d4835aaecb9725680e44f6c8c055ab268bf3eb2adcb91fedd2d7869074e",
+  "balances": [
+    {
+      "Value": 79,
+      "Version": 850
+    },
+    {
+      "Value": 116,
+      "Version": 858
+    },
+    {
+      "Value": 245,
+      "Version": 887
+    },
+    {
+      "Value": 0,
+      "Version": 864
+    },
+    {
+      "Value": 60,
+      "Version": 848
+    }
+  ],
+  "linearizable": true,
+  "acknowledged_preserved": true,
+  "conserved": true,
+  "same_hash": true
+}

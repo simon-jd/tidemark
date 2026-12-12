@@ -1,0 +1,136 @@
+{
+  "seed": 7004,
+  "mode": "kill",
+  "started_utc": "2026-12-12T07:54:53.108418245Z",
+  "duration_ms": 120000,
+  "quiet_ms": 15000,
+  "faults": [
+    {
+      "kind": "kill",
+      "start_ms": 15000,
+      "end_ms": 18350,
+      "leader": 5,
+      "targets": [
+        3
+      ]
+    },
+    {
+      "kind": "kill",
+      "start_ms": 24000,
+      "end_ms": 27281,
+      "leader": 5,
+      "targets": [
+        4
+      ]
+    },
+    {
+      "kind": "kill",
+      "start_ms": 33000,
+      "end_ms": 35541,
+      "leader": 5,
+      "targets": [
+        4
+      ]
+    },
+    {
+      "kind": "kill",
+      "start_ms": 42000,
+      "end_ms": 45239,
+      "leader": 5,
+      "targets": [
+        2
+      ]
+    },
+    {
+      "kind": "kill",
+      "start_ms": 51000,
+      "end_ms": 54681,
+      "leader": 5,
+      "targets": [
+        5
+      ]
+    },
+    {
+      "kind": "kill",
+      "start_ms": 60000,
+      "end_ms": 63719,
+      "leader": 2,
+      "targets": [
+        2
+      ]
+    },
+    {
+      "kind": "kill",
+      "start_ms": 69000,
+      "end_ms": 72123,
+      "leader": 5,
+      "targets": [
+        5
+      ]
+    },
+    {
+      "kind": "kill",
+      "start_ms": 78000,
+      "end_ms": 80952,
+      "leader": 1,
+      "targets": [
+        1
+      ]
+    },
+    {
+      "kind": "kill",
+      "start_ms": 87000,
+      "end_ms": 89828,
+      "leader": 5,
+      "targets": [
+        1
+      ]
+    },
+    {
+      "kind": "kill",
+      "start_ms": 96000,
+      "end_ms": 99774,
+      "leader": 5,
+      "targets": [
+        5
+      ]
+    }
+  ],
+  "completed": 22430,
+  "unknown": 0,
+  "rpc_transport_retries": 1280,
+  "register_ops": 16823,
+  "account_ops": 5607,
+  "acked_writes": 8191,
+  "epochs": 44,
+  "histories": 440,
+  "timeouts": 0,
+  "applied": 15753,
+  "kv_sha256": "2bb68695395e74cf2d58690ef43d516bf67d34b4aec970c2b7f5c5e4c611a4ed",
+  "balances": [
+    {
+      "Value": 87,
+      "Version": 701
+    },
+    {
+      "Value": 31,
+      "Version": 713
+    },
+    {
+      "Value": 201,
+      "Version": 748
+    },
+    {
+      "Value": 55,
+      "Version": 710
+    },
+    {
+      "Value": 126,
+      "Version": 697
+    }
+  ],
+  "linearizable": true,
+  "acknowledged_preserved": true,
+  "conserved": true,
+  "same_hash": true
+}
