@@ -65,7 +65,7 @@ func Serve(parent context.Context, lis net.Listener, c Config) (err error) {
 	}
 	defer func() { err = errors.Join(err, disk.close()) }()
 	h, entries, snap := disk.log.State()
-	core, e := raft.New(raft.Config{ID: c.ID, Seed: rand.Uint64(), Peers: c.ids(), HardState: h, Entries: entries, Snapshot: snap, Applied: disk.db.Applied()})
+	core, e := raft.New(raft.Config{ID: c.ID, Seed: rand.Uint64(), Peers: c.voters(), Learners: c.Learners, KnownPeers: c.ids(), HardState: h, Entries: entries, Snapshot: snap, Applied: disk.db.Applied()})
 	if e != nil {
 		return e
 	}
@@ -85,6 +85,10 @@ func Serve(parent context.Context, lis net.Listener, c Config) (err error) {
 			n.fail(e)
 		}
 	}()
+	if c.Admin != nil {
+		c.Admin.owner.Store(n)
+		defer c.Admin.owner.CompareAndSwap(n, nil)
+	}
 	err = n.run()
 	cancel()
 	server.Stop()
@@ -172,7 +176,14 @@ func (n *node) drain(src *envelope) error {
 				n.net.send(m)
 			}
 		}
+		var appliedChange *call
 		for _, entry := range r.CommittedEntries {
+			if entry.Kind == raft.EntryConfig {
+				if p, ok := n.proposals[entry.Index]; ok && p.term == entry.Term {
+					appliedChange = p.client
+					delete(n.proposals, entry.Index)
+				}
+			}
 			if err := n.apply(entry); err != nil {
 				return err
 			}
@@ -199,6 +210,9 @@ func (n *node) drain(src *envelope) error {
 			}
 		}
 		n.core.Advance(r)
+		if appliedChange != nil {
+			appliedChange.reply(&struct{}{}, nil)
+		}
 	}
 	if err := n.updateLeadership(); err != nil {
 		return err
@@ -307,11 +321,10 @@ func (n *node) accept(q *call) error {
 		q.reply(&pb.StatusResponse{Id: st.ID, Leader: st.Leader, LeaderEndpoint: n.config.Peers[st.Leader], Role: st.Role.String(), Term: st.Term, Commit: st.Commit, Applied: d.db.Applied(), Revision: d.db.Revision(), Snapshot: d.current, Hash: hash, ReceivedSnapshotBytes: n.received.Load(), LastIndex: st.LastIndex}, nil)
 		return nil
 	case *pb.MemberListRequest:
-		members := &pb.MemberListResponse{Leader: st.Leader}
-		for _, id := range n.config.ids() {
-			members.Members = append(members.Members, &pb.Member{Id: id, Endpoint: n.config.Peers[id]})
-		}
-		q.reply(members, nil)
+		q.reply(n.members(), nil)
+		return nil
+	case raft.ConfigChange:
+		n.change(q, r)
 		return nil
 	case *pb.SnapshotRequest:
 		meta, err := d.compact(n.core)

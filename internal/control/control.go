@@ -83,3 +83,24 @@ func ListenAfter(ctx context.Context, path string, command func(string) (string,
 	}()
 	return l, nil
 }
+
+func Send(socket, command string) (string, error) {
+	c, e := net.DialTimeout("unix", socket, 2*time.Second)
+	if e != nil {
+		return "", e
+	}
+	defer c.Close()
+	c.SetDeadline(time.Now().Add(5 * time.Second))
+	if _, e = fmt.Fprintln(c, command); e != nil {
+		return "", e
+	}
+	b, e := io.ReadAll(io.LimitReader(c, 65536))
+	if e != nil {
+		return "", e
+	}
+	msg := strings.TrimSpace(string(b))
+	if !strings.HasPrefix(msg, "OK") {
+		return msg, fmt.Errorf("control %q: %q", command, msg)
+	}
+	return msg, nil
+}

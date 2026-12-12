@@ -264,12 +264,17 @@ func (d *storage) gc() error {
 func (d *storage) compact(n *raft.Node) (raft.Snapshot, error) {
 	index := d.db.Applied()
 	term, ok := n.Term(index)
-	meta := raft.Snapshot{Index: index, Term: term, Voters: d.c.ids()}
+	voters, learners := n.Members()
+	meta := raft.Snapshot{Index: index, Term: term, Voters: voters, Learners: learners}
 	if !ok || index == 0 {
 		return meta, raft.ErrCompact
 	}
 	if index == d.current {
 		return meta, nil
+	}
+	meta, e := n.SnapshotAt(index)
+	if e != nil {
+		return meta, e
 	}
 	if e := d.db.Checkpoint(d.image(index)); e != nil {
 		return meta, e

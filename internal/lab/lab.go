@@ -6,7 +6,7 @@ import (
 	"context"
 	"errors"
 	"fmt"
-	"io"
+	"github.com/simon-jd/tidemark/internal/control"
 	"net"
 	"os"
 	"os/exec"
@@ -96,26 +96,7 @@ func (p *Process) ExitError() error {
 	return p.err
 }
 
-func Control(socket, command string) (string, error) {
-	c, e := net.DialTimeout("unix", socket, 2*time.Second)
-	if e != nil {
-		return "", e
-	}
-	defer c.Close()
-	c.SetDeadline(time.Now().Add(5 * time.Second))
-	if _, e = fmt.Fprintln(c, command); e != nil {
-		return "", e
-	}
-	b, e := io.ReadAll(io.LimitReader(c, 65536))
-	if e != nil {
-		return "", e
-	}
-	msg := strings.TrimSpace(string(b))
-	if !strings.HasPrefix(msg, "OK") {
-		return msg, fmt.Errorf("control %q: %q", command, msg)
-	}
-	return msg, nil
-}
+func Control(socket, command string) (string, error) { return control.Send(socket, command) }
 func Reserve(addrs []string) error {
 	var held []net.Listener
 	defer func() {

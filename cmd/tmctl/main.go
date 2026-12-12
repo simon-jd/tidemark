@@ -13,6 +13,7 @@ import (
 	"time"
 
 	"github.com/simon-jd/tidemark/client"
+	"github.com/simon-jd/tidemark/internal/control"
 	pb "github.com/simon-jd/tidemark/proto/tidemark/v1"
 	"google.golang.org/protobuf/encoding/protojson"
 	"google.golang.org/protobuf/proto"
@@ -23,6 +24,7 @@ const usage = `tmctl [--endpoints host:port,...] [--timeout 10s] COMMAND
   txn JSON|-|@FILE    lease grant DURATION          lease keepalive|revoke ID
   status              members                       transfer-leader ID
   snapshot
+  --admin-socket PATH member add-learner|promote|remove ID
 
 Use '-' for stdin. Transaction byte fields (including keys) are base64.
 Ranges exclude END. Lease keepalive sends one renewal. Status and snapshot
@@ -32,7 +34,30 @@ func main() {
 	endpoints := flag.String("endpoints", "127.0.0.1:26830", "comma-separated gRPC endpoints")
 	timeout := flag.Duration("timeout", 10*time.Second, "total timeout including retries")
 	flag.Usage = func() { fmt.Fprintln(os.Stderr, usage) }
+	admin := flag.String("admin-socket", "", "private member control socket on the local leader")
 	flag.Parse()
+	if *admin != "" {
+		a := flag.Args()
+		if len(a) != 3 || a[0] != "member" {
+			flag.Usage()
+			os.Exit(1)
+		}
+		if _, e := number(a[2]); e != nil {
+			fmt.Fprintln(os.Stderr, e)
+			os.Exit(1)
+		}
+		if a[1] != "add-learner" && a[1] != "promote" && a[1] != "remove" {
+			flag.Usage()
+			os.Exit(1)
+		}
+		result, e := control.Send(*admin, a[1]+" "+a[2])
+		if e != nil {
+			fmt.Fprintln(os.Stderr, e)
+			os.Exit(1)
+		}
+		fmt.Println(result)
+		return
+	}
 	if e := run(*endpoints, *timeout, flag.Args()); e != nil {
 		fmt.Fprintln(os.Stderr, "tmctl:", e)
 		os.Exit(1)

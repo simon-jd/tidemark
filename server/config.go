@@ -19,8 +19,10 @@ import (
 const MaxRPCBytes = 64 << 20
 
 type Config struct {
-	ID    uint64
-	Peers map[uint64]string
+	ID       uint64
+	Peers    map[uint64]string
+	Learners []uint64
+	Admin    *Admin
 	// Routes optionally replaces the outbound address of each peer without
 	// affecting discovery. Used by the directed fault proxy.
 	Routes                         map[uint64]string
@@ -63,6 +65,11 @@ func (c *Config) defaults() error {
 	for id, addr := range c.Peers {
 		if id == 0 || addr == "" {
 			return errors.New("invalid peer")
+		}
+	}
+	for _, id := range c.Learners {
+		if c.Peers[id] == "" {
+			return fmt.Errorf("unknown learner %d", id)
 		}
 	}
 	for id := range c.Routes {

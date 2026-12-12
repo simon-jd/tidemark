@@ -7,16 +7,18 @@ import (
 	"errors"
 	"flag"
 	"fmt"
-	"github.com/simon-jd/tidemark/internal/control"
-	"github.com/simon-jd/tidemark/vfs"
 	"net"
 	"os"
 	"os/signal"
+	"strconv"
+	"strings"
 	"sync/atomic"
 	"syscall"
 	"time"
 
+	"github.com/simon-jd/tidemark/internal/control"
 	"github.com/simon-jd/tidemark/server"
+	"github.com/simon-jd/tidemark/vfs"
 )
 
 func main() {
@@ -44,7 +46,18 @@ func run() error {
 	flag.IntVar(&c.MaxBatch, "max-batch", 256, "maximum queued calls per Ready group")
 	faultfs := flag.Bool("faultfs", false, "enable simulated loss of dirty file tails (tests only)")
 	socket := flag.String("control", "", "private Unix socket for fault injection")
+	adminSocket := flag.String("admin-socket", "", "optional private Unix socket for member changes")
+	learners := flag.String("learners", "", "comma-separated initial learner IDs in --peers")
 	flag.Parse()
+	if *learners != "" {
+		for _, text := range strings.Split(*learners, ",") {
+			id, e := strconv.ParseUint(text, 10, 64)
+			if e != nil || id == 0 {
+				return errors.New("invalid --learners list")
+			}
+			c.Learners = append(c.Learners, id)
+		}
+	}
 	if *faultfs != (*socket != "") {
 		return errors.New("use --faultfs and --control together")
 	}
@@ -76,6 +89,14 @@ func run() error {
 	defer lis.Close()
 	ctx, cancel := signal.NotifyContext(context.Background(), os.Interrupt, syscall.SIGTERM)
 	defer cancel()
+	if *adminSocket != "" {
+		c.Admin = new(server.Admin)
+		l, e := control.Listen(ctx, *adminSocket, adminHandler(ctx, c.Admin))
+		if e != nil {
+			return e
+		}
+		defer l.Close()
+	}
 	var cutting atomic.Bool
 	if *faultfs {
 		power := vfs.NewPowerFS(vfs.OS{})

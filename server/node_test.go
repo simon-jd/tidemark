@@ -31,6 +31,8 @@ type cluster struct {
 	stop      map[uint64]context.CancelFunc
 	done      map[uint64]chan error
 	api       map[uint64]pb.KVClient
+	admins    map[uint64]*Admin
+	learners  []uint64
 }
 
 func check(t *testing.T, e error) {
@@ -39,10 +41,10 @@ func check(t *testing.T, e error) {
 		t.Fatal(e)
 	}
 }
-func start(t *testing.T, n int) *cluster {
+func start(t *testing.T, n int, learners ...uint64) *cluster {
 	t.Helper()
 	ctx, cancel := context.WithTimeout(context.Background(), 20*time.Second)
-	g := &cluster{t: t, ctx: ctx, peers: map[uint64]string{}, listeners: map[string]*bufconn.Listener{}, disks: map[uint64]*vfs.Mem{}, stop: map[uint64]context.CancelFunc{}, done: map[uint64]chan error{}, api: map[uint64]pb.KVClient{}}
+	g := &cluster{learners: learners, admins: map[uint64]*Admin{}, t: t, ctx: ctx, peers: map[uint64]string{}, listeners: map[string]*bufconn.Listener{}, disks: map[uint64]*vfs.Mem{}, stop: map[uint64]context.CancelFunc{}, done: map[uint64]chan error{}, api: map[uint64]pb.KVClient{}}
 	for i := 1; i <= n; i++ {
 		id := uint64(i)
 		g.peers[id] = fmt.Sprintf("member-%d", i)
@@ -81,7 +83,8 @@ func (g *cluster) launch(id uint64) {
 	done := make(chan error, 1)
 	g.done[id] = done
 	g.stop[id] = cancel
-	c := Config{ID: id, Data: "node", FS: g.disks[id], Peers: g.peers, Dialer: g.dial, Tick: 10 * time.Millisecond, KV: kv.Options{SessionTTLMillis: 60000}, SnapshotEntries: 12}
+	g.admins[id] = new(Admin)
+	c := Config{Admin: g.admins[id], Learners: g.learners, ID: id, Data: "node", FS: g.disks[id], Peers: g.peers, Dialer: g.dial, Tick: 10 * time.Millisecond, KV: kv.Options{SessionTTLMillis: 60000}, SnapshotEntries: 12}
 	go func() { done <- Serve(ctx, l, c) }()
 }
 func (g *cluster) halt(id uint64) {
@@ -285,4 +288,55 @@ func TestSnapshotTransferIsSingleFlightPerPeer(t *testing.T) {
 	if len(link.snap) != 0 {
 		t.Fatal("duplicate snapshot queued while streaming")
 	}
+}
+
+func TestAdminChangesAndSnapshotRestore(t *testing.T) {
+	g := start(t, 4, 4)
+	leader := g.leader()
+	if leader == 4 {
+		t.Fatal("learner won election")
+	}
+	change := func(operation raft.ConfigChangeType) {
+		t.Helper()
+		for g.ctx.Err() == nil {
+			leader = g.leader()
+			e := g.admins[leader].Change(g.ctx, raft.ConfigChange{Type: operation, ID: 4})
+			if e == nil {
+				return
+			}
+			if !errors.Is(e, raft.ErrLearnerBehind) && !errors.Is(e, raft.ErrConfigPending) && !errors.Is(e, raft.ErrNotLeader) {
+				t.Fatal(e)
+			}
+			time.Sleep(10 * time.Millisecond)
+		}
+		t.Fatal(g.ctx.Err())
+	}
+	membership := func(id uint64, count int, learner bool) {
+		t.Helper()
+		for g.ctx.Err() == nil {
+			m, e := g.api[id].MemberList(g.ctx, &pb.MemberListRequest{})
+			if e == nil && len(m.Members) == count && (count == 3 || m.Members[count-1].Id == 4 && m.Members[count-1].Learner == learner) {
+				return
+			}
+			time.Sleep(15 * time.Millisecond)
+		}
+		t.Fatal("membership did not converge")
+	}
+	membership(leader, 4, true)
+	if e := g.admins[leader].Change(g.ctx, raft.ConfigChange{Type: raft.AddLearner, ID: 5}); !errors.Is(e, raft.ErrInvalidPeer) {
+		t.Fatal("unroutable id", e)
+	}
+	change(raft.PromoteLearner)
+	membership(leader, 4, false)
+	change(raft.RemoveMember)
+	membership(leader, 3, false)
+	change(raft.AddLearner)
+	membership(leader, 4, true)
+	change(raft.PromoteLearner)
+	membership(4, 4, false)
+	_, e := g.api[4].Snapshot(g.ctx, &pb.SnapshotRequest{})
+	check(t, e)
+	g.halt(4)
+	g.launch(4)
+	membership(4, 4, false)
 }
