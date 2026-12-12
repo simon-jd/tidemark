@@ -6,8 +6,11 @@ import (
 	"errors"
 	"fmt"
 	"math/rand/v2"
+	"os"
 	"os/exec"
+	"path/filepath"
 	"slices"
+	"strconv"
 	"strings"
 	"syscall"
 	"time"
@@ -24,13 +27,15 @@ type event struct {
 	TargetLeader bool
 }
 type Fault struct {
-	Kind    string   `json:"kind"`
-	Offset  int64    `json:"start_ms"`
-	End     int64    `json:"end_ms"`
-	Leader  int      `json:"leader"`
-	Targets []int    `json:"targets,omitempty"`
-	Links   []string `json:"links,omitempty"`
-	Dropped int      `json:"dropped_replies,omitempty"`
+	Dirty     int64    `json:"pending_wal_bytes,omitempty"`
+	Truncated int64    `json:"truncated_bytes,omitempty"`
+	Kind      string   `json:"kind"`
+	Offset    int64    `json:"start_ms"`
+	End       int64    `json:"end_ms"`
+	Leader    int      `json:"leader"`
+	Targets   []int    `json:"targets,omitempty"`
+	Links     []string `json:"links,omitempty"`
+	Dropped   int      `json:"dropped_replies,omitempty"`
 }
 
 func schedule(c Config) []event {
@@ -153,6 +158,14 @@ func (h *harness) inject(ctx context.Context, ev event, report *Fault) error {
 		return errors.Join(pause, g.Process(target).Signal(syscall.SIGCONT))
 	case "kill", "powerloss":
 		if ev.Kind == "powerloss" {
+			held, e := lab.Control(g.ControlPath(target), "hold-next-wal")
+			if e != nil {
+				return e
+			}
+			report.Dirty, e = strconv.ParseInt(strings.TrimPrefix(held, "OK "), 10, 64)
+			if e != nil || report.Dirty <= 0 {
+				return fmt.Errorf("dirty WAL length: %s", held)
+			}
 			if _, e = lab.Control(g.ControlPath(target), "powerloss"); e != nil {
 				return e
 			}
@@ -160,6 +173,22 @@ func (h *harness) inject(ctx context.Context, ev event, report *Fault) error {
 			var exit *exec.ExitError
 			if !errors.As(e, &exit) || exit.ExitCode() != 86 {
 				return fmt.Errorf("power cut exit: %v", e)
+			}
+			log, e := os.ReadFile(filepath.Join(g.Dir, fmt.Sprintf("n%d.log", target)))
+			if e != nil {
+				return e
+			}
+			_, tail, found := strings.Cut(string(log), "powerloss lost_bytes=")
+			if !found {
+				return errors.New("missing file truncation counter")
+			}
+			for strings.Contains(tail, "powerloss lost_bytes=") {
+				_, tail, _ = strings.Cut(tail, "powerloss lost_bytes=")
+			}
+			amount, _, _ := strings.Cut(tail, " ")
+			report.Truncated, e = strconv.ParseInt(amount, 10, 64)
+			if e != nil || report.Truncated < report.Dirty {
+				return fmt.Errorf("powerloss removed %d of %d dirty bytes", report.Truncated, report.Dirty)
 			}
 		} else if e = g.Kill(target); e != nil {
 			return e

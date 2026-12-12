@@ -104,6 +104,24 @@ func run() error {
 		c.FS = power
 		busy := errors.New("already shutting down")
 		l, e := control.ListenAfter(ctx, *socket, func(line string) (string, error) {
+			if line == "hold-next-wal" {
+				pending, release, e := power.HoldNextWAL()
+				if e != nil {
+					return "", e
+				}
+				select {
+				case n := <-pending:
+					// A disconnected test controller must not leave a writer parked forever.
+					time.AfterFunc(5*time.Second, release)
+					return strconv.FormatInt(n, 10), nil
+				case <-time.After(3 * time.Second):
+					release()
+					return "", errors.New("no WAL write during hold interval")
+				case <-ctx.Done():
+					release()
+					return "", ctx.Err()
+				}
+			}
 			if line != "powerloss" {
 				return "", errors.New("expected powerloss")
 			}

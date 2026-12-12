@@ -18,11 +18,13 @@ type PowerFS struct {
 	mu    sync.Mutex
 	lost  bool
 	paths map[string]*length
+	hold  *walHold
 }
 type length struct{ size, stable int64 }
 type powerFile struct {
 	File
 	fs    *PowerFS
+	wal   bool
 	state *length // nil for a directory
 }
 
@@ -47,7 +49,7 @@ func (p *PowerFS) open(path string, create, dir bool) (File, error) {
 	if e != nil {
 		return nil, e
 	}
-	handle := &powerFile{File: f, fs: p}
+	handle := &powerFile{File: f, fs: p, wal: strings.HasSuffix(path, ".wal")}
 	if dir {
 		return handle, nil
 	}
@@ -166,6 +168,18 @@ func (f *powerFile) Sync() error {
 	if f.fs.lost {
 		return ErrPowerLoss
 	}
+	if h := f.fs.hold; h != nil && f.wal && f.state != nil && f.state.size > f.state.stable {
+		if !h.fired {
+			h.fired = true
+			h.pending <- f.state.size - f.state.stable
+		}
+		f.fs.mu.Unlock()
+		<-h.release
+		f.fs.mu.Lock()
+		if f.fs.lost {
+			return ErrPowerLoss
+		}
+	}
 	if e := f.File.Sync(); e != nil {
 		return e
 	}
@@ -199,6 +213,10 @@ func (p *PowerFS) Cut() (int64, error) {
 		return 0, ErrPowerLoss
 	}
 	p.lost = true
+	if p.hold != nil {
+		close(p.hold.release)
+		p.hold = nil
+	}
 	var lost int64
 	var errs error
 	for name, l := range p.paths {
@@ -219,4 +237,35 @@ func (p *PowerFS) Cut() (int64, error) {
 		errs = errors.Join(errs, e, f.Close())
 	}
 	return lost, errs
+}
+
+type walHold struct {
+	pending chan int64
+	release chan struct{}
+	fired   bool
+}
+
+// HoldNextWAL parks an actual dirty WAL sync before it reaches the device.
+// This lets a process test select a power cut between Write and Sync. The
+// caller must either cut power or release the barrier. It never adds data.
+func (p *PowerFS) HoldNextWAL() (<-chan int64, func(), error) {
+	p.mu.Lock()
+	defer p.mu.Unlock()
+	if p.lost {
+		return nil, nil, ErrPowerLoss
+	}
+	if p.hold != nil {
+		return nil, nil, errors.New("WAL sync already armed")
+	}
+	h := &walHold{pending: make(chan int64, 1), release: make(chan struct{})}
+	p.hold = h
+	release := func() {
+		p.mu.Lock()
+		defer p.mu.Unlock()
+		if p.hold == h {
+			p.hold = nil
+			close(h.release)
+		}
+	}
+	return h.pending, release, nil
 }

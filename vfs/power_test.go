@@ -4,6 +4,7 @@ import (
 	"errors"
 	"path/filepath"
 	"testing"
+	"time"
 )
 
 func TestPowerLossAcrossRenameLinkAndClose(t *testing.T) {
@@ -84,5 +85,50 @@ func TestPowerLossUsesCorrectBindingAfterReplace(t *testing.T) {
 	b, e := ReadFile(disk, first)
 	if e != nil || string(b) != "0123456" {
 		t.Fatal(string(b), e)
+	}
+}
+
+func TestWaitForActualDirtyWAL(t *testing.T) {
+	dir := t.TempDir()
+	fs := NewPowerFS(OS{})
+	path := filepath.Join(dir, "node.wal")
+	if e := WriteFile(fs, path, []byte("synced")); e != nil {
+		t.Fatal(e)
+	}
+	f, e := fs.Open(path)
+	if e != nil {
+		t.Fatal(e)
+	}
+	defer f.Close()
+	pending, release, e := fs.HoldNextWAL()
+	if e != nil {
+		t.Fatal(e)
+	}
+	defer release()
+	done := make(chan error, 1)
+	go func() {
+		if _, e := f.Write([]byte("transient")); e != nil {
+			done <- e
+			return
+		}
+		done <- f.Sync()
+	}()
+	select {
+	case n := <-pending:
+		if n != 9 {
+			t.Fatal(n)
+		}
+	case <-time.After(time.Second):
+		t.Fatal("no WAL sync observed")
+	}
+	if lost, e := fs.Cut(); e != nil || lost != 9 {
+		t.Fatal(lost, e)
+	}
+	if e = <-done; !errors.Is(e, ErrPowerLoss) {
+		t.Fatal("unexpected sync", e)
+	}
+	raw, e := ReadFile(OS{}, path)
+	if e != nil || string(raw) != "synced" {
+		t.Fatal(string(raw), e)
 	}
 }
