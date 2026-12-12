@@ -107,3 +107,17 @@ func TestSim(t *testing.T) {
 		t.Errorf("%d/%d schedules failed", failures, count)
 	}
 }
+
+func TestVoterRotation(t *testing.T) {
+	var changes int
+	for seed := uint64(1); seed <= 5; seed++ {
+		r, e := Run(Config{Seed: seed, Events: 20000, RaftOnly: true})
+		if e != nil {
+			t.Fatal(e)
+		}
+		changes += r.Promotions
+	}
+	if changes == 0 {
+		t.Fatal("no learner was promoted")
+	}
+}

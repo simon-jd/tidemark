@@ -111,7 +111,7 @@ func (s *system) boot(p *peer) {
 	// Exercise empty, partial and full replication windows. All binaries,
 	// including mutation builds, use the same seed-dependent limits.
 	packetBytes := []int{48, 128, 1024, 256 << 10}[s.Seed%4]
-	p.node, e = raft.New(raft.Config{MaxBytes: packetBytes, ID: p.id, Seed: s.Seed + uint64(p.epoch)*0x9087, Peers: s.ids, HardState: hs, Entries: ents, Snapshot: snap, Applied: p.machine.applied()})
+	p.node, e = raft.New(raft.Config{MaxBytes: packetBytes, ID: p.id, Seed: s.Seed + uint64(p.epoch)*0x9087, Peers: s.ids, KnownPeers: s.ids, HardState: hs, Entries: ents, Snapshot: snap, Applied: p.machine.applied()})
 	must(e)
 	s.drive(p)
 }
@@ -201,11 +201,8 @@ func (s *system) synced(p *peer) {
 }
 func (s *system) compact(p *peer) {
 	idx := p.machine.applied()
-	term, ok := p.node.Term(idx)
-	if !ok {
-		panic("compact term missing")
-	}
-	meta := raft.Snapshot{Index: idx, Term: term, Voters: s.ids}
+	meta, e := p.node.SnapshotAt(idx)
+	must(e)
 	dir := imageDir(idx)
 	clean(p.fs, dir)
 	must(p.machine.checkpoint(dir))

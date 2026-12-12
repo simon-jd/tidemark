@@ -15,6 +15,9 @@ func (n *Node) TransferLeader(to uint64) error {
 	if n.role != Leader {
 		return ErrNotLeader
 	}
+	if n.pendingConfig != 0 {
+		return ErrConfigPending
+	}
 	if to == n.id || !slices.Contains(n.peers, to) {
 		return ErrInvalidPeer
 	}

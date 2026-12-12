@@ -6,17 +6,14 @@ import "slices"
 // synced the checkpoint and installed its metadata in the durable log.
 func (n *Node) Compact(index uint64) error {
 	n.mutable()
-	if index <= n.log.base.Index || index > n.applied {
-		return ErrCompact
-	}
-	term, ok := n.log.term(index)
-	if !ok {
-		return ErrCompact
+	s, e := n.SnapshotAt(index)
+	if e != nil {
+		return e
 	}
 	keep := index - n.log.base.Index
-	n.log = log{base: Snapshot{Index: index, Term: term, Voters: slices.Clone(n.peers)}, entries: slices.Clone(n.log.entries[keep:])}
+	n.log = log{base: s, entries: slices.Clone(n.log.entries[keep:])}
 	if n.role == Leader {
-		for _, id := range n.peers {
+		for _, id := range n.members {
 			p := n.progress[id]
 			if id != n.id && p.Next <= index && p.State != SnapshotState {
 				p.probe(p.Match + 1)
@@ -44,6 +41,11 @@ func (n *Node) receiveSnapshot(m Message) error {
 	if s.Index == 0 || s.Term == 0 || s.Term > m.Term || m.Index != 0 && m.Index != s.Index || m.LogTerm != 0 && m.LogTerm != s.Term {
 		return ErrInvalidMessage
 	}
+	if len(s.Voters) > 0 || len(s.Learners) > 0 {
+		if _, e := makeMembership(s.Voters, s.Learners); e != nil {
+			return ErrInvalidMessage
+		}
+	}
 	n.follow(m.Term, m.From)
 	t, found := n.log.term(s.Index)
 	switch {
@@ -62,7 +64,7 @@ func (n *Node) receiveSnapshot(m Message) error {
 		n.stable = min(n.stable, n.applied)
 		n.pendingSnapshot = &s
 	}
-	n.send(Message{Type: MsgSnapResp, To: m.From, Index: s.Index})
+	n.send(Message{Type: MsgSnapResp, To: m.From, Index: s.Index, Commit: n.hard.Commit})
 	return nil
 }
 func (n *Node) snapshotResponse(m Message) {

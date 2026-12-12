@@ -10,6 +10,7 @@ import (
 	"io"
 	"math/rand/v2"
 	"runtime/debug"
+	"slices"
 
 	"github.com/simon-jd/tidemark/raft"
 	"github.com/simon-jd/tidemark/raftlog"
@@ -26,25 +27,29 @@ type Config struct {
 	RaftOnly bool
 }
 
-var Faults = []string{"loss", "delay", "duplicate", "split", "one_way", "isolate", "bridge", "crash", "torn", "fsync", "reply_loss", "transfer"}
+var Faults = []string{"loss", "delay", "duplicate", "split", "one_way", "isolate", "bridge", "crash", "torn", "fsync", "reply_loss", "transfer", "membership"}
 
 type Report struct {
-	Seed         uint64         `json:"seed"`
-	Nodes        int            `json:"nodes"`
-	Events       int            `json:"events"`
-	Faults       map[string]int `json:"faults"`
-	Elections    int            `json:"elections"`
-	Checkpoints  int            `json:"checkpoints"`
-	Restores     int            `json:"restores"`
-	Replays      int            `json:"replays"`
-	AckedWrites  int            `json:"acked_writes"`
-	Acknowledged int            `json:"acknowledged"`
-	Registers    int            `json:"register_ops"`
-	Transfers    int            `json:"account_ops"`
-	Histories    int            `json:"histories"`
-	Timeouts     int            `json:"timeouts"`
-	Violation    string         `json:"violation,omitempty"`
-	Failure      string         `json:"failure,omitempty"`
+	Seed          uint64         `json:"seed"`
+	Nodes         int            `json:"nodes"`
+	Events        int            `json:"events"`
+	Faults        map[string]int `json:"faults"`
+	Promotions    int            `json:"promotions"`
+	Additions     int            `json:"additions"`
+	Removals      int            `json:"removals"`
+	ConfigApplies int            `json:"config_applies"`
+	Elections     int            `json:"elections"`
+	Checkpoints   int            `json:"checkpoints"`
+	Restores      int            `json:"restores"`
+	Replays       int            `json:"replays"`
+	AckedWrites   int            `json:"acked_writes"`
+	Acknowledged  int            `json:"acknowledged"`
+	Registers     int            `json:"register_ops"`
+	Transfers     int            `json:"account_ops"`
+	Histories     int            `json:"histories"`
+	Timeouts      int            `json:"timeouts"`
+	Violation     string         `json:"violation,omitempty"`
+	Failure       string         `json:"failure,omitempty"`
 }
 
 type system struct {
@@ -170,6 +175,9 @@ func Run(c Config) (result Report, err error) {
 	for i := range s.flights {
 		s.add(event{kind: invoke, client: i}, 140+s.rng.IntN(30))
 	}
+	if s.enabled("membership") {
+		s.add(event{kind: promote}, 550)
+	}
 	s.add(event{kind: partition}, 300)
 	s.add(event{kind: stop}, 350+s.rng.IntN(350))
 	s.add(event{kind: transfer}, 700+s.rng.IntN(1000))
@@ -212,6 +220,9 @@ func (s *system) converged() bool {
 	last := uint64(len(s.checks.committed) - 1)
 	for _, p := range s.nodes[1:] {
 		if p.node == nil || p.machine.applied() != last || p.node.Status().LastIndex != last {
+			return false
+		}
+		if voters, _ := p.node.Members(); len(voters) != s.Nodes {
 			return false
 		}
 		if p.prefix[last] != s.checks.committed[last] {
@@ -287,6 +298,45 @@ func (s *system) step() {
 			}
 		}
 		s.add(e, 800+s.rng.IntN(1300))
+	case promote:
+		if l := s.leader(); l != nil && l.busy == nil {
+			voters, learners := l.node.Members()
+			var change raft.ConfigChange
+			switch {
+			case len(learners) > 0:
+				change = raft.ConfigChange{Type: raft.PromoteLearner, ID: learners[0]}
+			case len(voters) < s.Nodes:
+				for _, id := range s.ids {
+					if !slices.Contains(voters, id) {
+						change = raft.ConfigChange{Type: raft.AddLearner, ID: id}
+						break
+					}
+				}
+			case !s.healing && s.rng.IntN(4) == 0:
+				target := voters[s.rng.IntN(len(voters))]
+				if s.rng.IntN(2) == 0 {
+					target = l.id
+				}
+				change = raft.ConfigChange{Type: raft.RemoveMember, ID: target}
+			}
+			if change.ID != 0 {
+				err := l.node.ProposeConfigChange(change)
+				if err == nil {
+					s.report.Faults["membership"]++
+					switch change.Type {
+					case raft.AddLearner:
+						s.report.Additions++
+					case raft.PromoteLearner:
+						s.report.Promotions++
+					case raft.RemoveMember:
+						s.report.Removals++
+					}
+					s.trace("  config leader=%d type=%d target=%d voters=%v learners=%v", l.id, change.Type, change.ID, voters, learners)
+					s.drive(l)
+				}
+			}
+		}
+		s.add(e, 80+s.rng.IntN(128))
 	case background:
 		s.add(e, 16+s.rng.IntN(32))
 		if p.node != nil && p.busy == nil {
@@ -360,14 +410,15 @@ func (s *system) advance(p *peer, r raft.Ready) {
 		if q == nil || rs.Err != nil {
 			continue
 		}
+		voters, _ := p.node.Members()
 		witnesses := 1
-		for _, peer := range s.ids {
+		for _, peer := range voters {
 			if peer != p.id && p.readAcks[peer] >= ticket.minRound {
 				witnesses++
 			}
 		}
-		if witnesses <= s.Nodes/2 {
-			violation("ReadBarrier", "n=%d request=%d has %d/%d fresh heartbeat witnesses", p.id, id, witnesses, s.Nodes)
+		if witnesses <= len(voters)/2 {
+			violation("ReadBarrier", "n=%d request=%d has %d/%d fresh heartbeat witnesses", p.id, id, witnesses, len(voters))
 		}
 		if p.machine.applied() < rs.Index {
 			violation("ReadBarrier", "applied %d < read %d", p.machine.applied(), rs.Index)
@@ -380,6 +431,11 @@ func (s *system) advance(p *peer, r raft.Ready) {
 		s.reply(q, answer)
 	}
 	p.node.Advance(r)
+	for _, e := range r.CommittedEntries {
+		if e.Kind == raft.EntryConfig {
+			s.report.ConfigApplies++
+		}
+	}
 }
 func (s *system) ioError(p *peer, e error) {
 	if !errors.Is(e, errSync) {

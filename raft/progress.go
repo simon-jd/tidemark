@@ -18,8 +18,10 @@ const (
 // Progress is a read-only copy of a leader's knowledge of one peer.
 // Match indexes confirmed durable entries. Next is optimistic in Replicate.
 type Progress struct {
-	State         ProgressState
-	Match, Next   uint64
+	State       ProgressState
+	Match, Next uint64
+	// Committed is the follower commit watermark last reported after sync.
+	Committed     uint64
 	Paused        bool
 	Inflight      int
 	SnapshotIndex uint64
@@ -63,13 +65,14 @@ func (p *tracker) ack(index uint64) {
 	p.Inflight = len(p.window)
 }
 func (n *Node) startReplication() {
-	n.progress = make(map[uint64]*tracker, len(n.peers))
+	n.progress = make(map[uint64]*tracker, len(n.members))
 	n.matches = make([]uint64, len(n.peers))
-	for _, id := range n.peers {
+	for _, id := range n.members {
 		p := &tracker{}
 		p.probe(n.log.last() + 1)
 		if id == n.id {
 			p.ack(n.stable)
+			p.Committed = n.saved.Commit
 		}
 		n.progress[id] = p
 	}
@@ -91,6 +94,9 @@ func (n *Node) Propose(data []byte) error {
 	}
 	if n.transfer.target != 0 {
 		return ErrTransfer
+	}
+	if n.pendingConfig != 0 {
+		return ErrConfigPending
 	}
 	n.appendLocal(EntryNormal, slices.Clone(data))
 	return nil
@@ -122,7 +128,7 @@ func (n *Node) emitReplication() {
 	}
 	if n.dirty {
 		n.dirty = false
-		for _, id := range n.peers {
+		for _, id := range n.members {
 			if id != n.id {
 				n.sendApp(id, n.progress[id])
 			}
@@ -169,7 +175,7 @@ func (n *Node) sendApp(id uint64, p *tracker) {
 	}
 }
 func (n *Node) broadcastHeartbeat() {
-	for _, id := range n.peers {
+	for _, id := range n.members {
 		if id == n.id {
 			continue
 		}
@@ -231,4 +237,14 @@ func (n *Node) appendResponse(m Message) {
 		n.maybeCommit()
 	}
 	n.dirty = true
+}
+
+// A match proves durable log replication. A commit watermark also proves
+// that a recovering peer will reconstruct the corresponding voter set.
+func (n *Node) recordCommit(m Message) {
+	if m.Reject {
+		return
+	}
+	p := n.progress[m.From]
+	p.Committed = max(p.Committed, min(m.Commit, p.Match, n.hard.Commit))
 }

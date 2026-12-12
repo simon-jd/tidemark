@@ -28,6 +28,9 @@ func (n *Node) ReadIndex(ctx []byte) error {
 	if n.transfer.target != 0 {
 		return ErrTransfer
 	}
+	if n.pendingConfig != 0 {
+		return ErrConfigPending
+	}
 	n.reads.queued = append(n.reads.queued, slices.Clone(ctx))
 	return nil
 }

@@ -17,10 +17,11 @@ const (
 	background
 	invoke
 	response
+	promote
 )
 
 func (k kind) String() string {
-	return [...]string{"tick", "deliver", "fsync", "crash", "restart", "partition", "transfer", "scheduler", "request", "reply"}[k]
+	return [...]string{"tick", "deliver", "fsync", "crash", "restart", "partition", "transfer", "scheduler", "request", "reply", "membership"}[k]
 }
 
 type event struct {
