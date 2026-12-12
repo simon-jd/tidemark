@@ -4,7 +4,7 @@ export PATH := $(CURDIR)/.tools/bin:$(PATH)
 .PHONY: test race vet sim-short sim-long chaos deps-check bench proto tools build
 deps-check:
 	@! grep -Ei 'etcd|hashicorp/raft|dragonboat|pebble|badger|bbolt|leveldb|rocksdb|goraft|boltdb|raft-rs' go.mod || { echo "disallowed dependency in main module"; exit 1; }
-test: deps-check
+test: deps-check sim-short
 	$(GO) test ./...
 race:
 	$(GO) test -race ./...
