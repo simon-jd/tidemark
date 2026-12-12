@@ -22,6 +22,10 @@ type Node struct {
 	votes                                 map[uint64]bool
 	active                                map[uint64]uint64
 
+	progress        map[uint64]*tracker
+	matches         []uint64
+	dirty, announce bool
+
 	immediate, messages []Message
 	frozen              bool
 	batch               Ready
@@ -102,7 +106,7 @@ func (n *Node) Tick() {
 	}
 	if n.elapsed >= n.heartbeat {
 		n.elapsed = 0
-		n.broadcastHeartbeat()
+		n.announce = true
 	}
 }
 func (n *Node) follow(term, leader uint64) {
@@ -116,6 +120,9 @@ func (n *Node) follow(term, leader uint64) {
 	n.role, n.lead = Follower, leader
 	n.votes = nil
 	n.active = nil
+	n.progress = nil
+	n.matches = nil
+	n.dirty, n.announce = false, false
 	n.resetElection()
 }
 func (n *Node) campaign(pre, force bool) {
@@ -150,25 +157,18 @@ func (n *Node) won() {
 	n.elapsed = 0
 	n.votes = nil
 	n.active = make(map[uint64]uint64, len(n.peers))
-	n.broadcastHeartbeat()
+	n.startReplication()
 }
 func (n *Node) send(m Message) {
 	m.From = n.id
 	if m.Term == 0 {
 		m.Term = n.hard.Term
 	}
-	if bugs.VoteBeforeFsync && m.Type == MsgVoteResp && !m.Reject {
+	if m.Type == MsgApp || bugs.VoteBeforeFsync && m.Type == MsgVoteResp && !m.Reject {
 		n.immediate = append(n.immediate, m)
 		return
 	}
 	n.messages = append(n.messages, m)
-}
-func (n *Node) broadcastHeartbeat() {
-	for _, id := range n.peers {
-		if id != n.id {
-			n.send(Message{Type: MsgHeartbeat, To: id})
-		}
-	}
 }
 func (n *Node) vote(m Message) {
 	pre := m.Type == MsgPreVote
@@ -238,20 +238,33 @@ func (n *Node) Step(m Message) error {
 		return nil
 	}
 	if m.Term < n.hard.Term {
-		if m.Type == MsgHeartbeat {
+		switch m.Type {
+		case MsgHeartbeat:
 			n.send(Message{Type: MsgHeartbeatResp, To: m.From, Reject: true})
+		case MsgApp:
+			n.send(Message{Type: MsgAppResp, To: m.From, Reject: true, Index: m.Index})
 		}
 		return nil
 	}
 	switch m.Type {
 	case MsgPreVoteResp, MsgVoteResp:
 		n.countVote(m)
+	case MsgApp:
+		return n.receiveAppend(m)
 	case MsgHeartbeat:
 		n.follow(m.Term, m.From)
+		if t, ok := n.log.term(m.Index); ok && t == m.LogTerm {
+			n.hard.Commit = max(n.hard.Commit, min(m.Index, m.Commit))
+		}
 		n.send(Message{Type: MsgHeartbeatResp, To: m.From, ReadID: m.ReadID})
-	case MsgHeartbeatResp:
+	case MsgAppResp, MsgHeartbeatResp:
 		if n.role == Leader {
 			n.active[m.From] = n.now
+			if m.Type == MsgAppResp {
+				n.appendResponse(m)
+			} else if !m.Reject {
+				n.heartbeatResponse(m)
+			}
 		}
 	}
 	return nil

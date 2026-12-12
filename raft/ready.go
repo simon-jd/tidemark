@@ -6,6 +6,7 @@ func (n *Node) Ready() (Ready, bool) {
 	if n.frozen {
 		return n.batch, true
 	}
+	n.emitReplication()
 	if n.hard == n.saved && len(n.messages) == 0 && len(n.immediate) == 0 && n.stable == n.log.last() && n.applied == n.hard.Commit {
 		return Ready{}, false
 	}
@@ -30,6 +31,13 @@ func (n *Node) Advance(rd Ready) {
 	n.applied = n.hard.Commit
 	n.batch = Ready{}
 	n.frozen = false
+	if n.role == Leader {
+		local := n.progress[n.id]
+		if n.stable > local.Match {
+			local.ack(n.stable)
+			n.maybeCommit()
+		}
+	}
 }
 func (n *Node) mutable() {
 	if n.frozen {
