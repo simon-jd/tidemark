@@ -105,7 +105,7 @@ def report(directory):
         for key in METRICS:
             data[p][key].append(r[key])
     with (directory/"trials.csv").open("w",newline="") as stream:
-        writer = csv.DictWriter(stream,fieldnames=list(records[0]))
+        writer = csv.DictWriter(stream, fieldnames=list(records[0]), lineterminator="\n")
         writer.writeheader()
         writer.writerows(records)
     for key,name in (("ops_per_s","throughput"),("p99_us","latency")):
@@ -140,6 +140,8 @@ All three servers shared one physical device and used loopback. Results include 
 ![Throughput by workload and concurrency](throughput.svg)
 
 ![p99 latency by workload and concurrency](latency.svg)
+
+See [measurements and limitations](observations.md) for the build identifiers, interpretation and any incomplete attempts.
 
 ## Relative results
 
