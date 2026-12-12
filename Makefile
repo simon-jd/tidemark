@@ -1,0 +1,28 @@
+# Developed on Go 1.26.10. Set GO to select a local 1.26 installation.
+GO ?= $(shell command -v go)
+export PATH := $(CURDIR)/.tools/bin:$(PATH)
+.PHONY: test race vet sim-short sim-long chaos deps-check bench proto tools build
+deps-check:
+	@! grep -Ei 'etcd|hashicorp/raft|dragonboat|pebble|badger|bbolt|leveldb|rocksdb|goraft|boltdb|raft-rs' go.mod || { echo "disallowed dependency in main module"; exit 1; }
+test: deps-check
+	$(GO) test ./...
+race:
+	$(GO) test -race ./...
+vet:
+	$(GO) vet ./...
+tools:
+	GOBIN=$(CURDIR)/.tools/bin $(GO) install google.golang.org/protobuf/cmd/protoc-gen-go@v1.36.12
+	GOBIN=$(CURDIR)/.tools/bin $(GO) install google.golang.org/grpc/cmd/protoc-gen-go-grpc@v1.6.0
+proto:
+	protoc --go_out=. --go_opt=paths=source_relative --go-grpc_out=. --go-grpc_opt=paths=source_relative proto/tidemark/v1/*.proto
+build:
+	mkdir -p bin
+	$(GO) build -o bin/ ./cmd/...
+sim-short:
+	$(GO) test ./sim -run '^TestSim$$' -count=1 -timeout 5m -args -seeds=200 -events=50000
+sim-long:
+	bash scripts/sim-long.sh
+chaos: build
+	$(GO) run ./chaos/cmd/chaosrun
+bench:
+	$(MAKE) -C bench
