@@ -2,3 +2,4 @@
 
 - [x] T2.1 · Pure election state machine, deterministic pre-vote, recent-contact quorum checks, gRPC wire messages, and explicit Ready/Advance ownership. Unit tests include delayed/stale voting, rejoin and quorum loss.
 - [x] T2.2 · Grouped durable entries, optimistic replication window, conflict-term skip, current-term barrier, and local post-sync quorum accounting. Figure 8, lost append, stale acknowledgement and race tests pass.
+- [x] T2.3 · Framed segmented WAL, fail-stop persistence, atomic hard state and recovery. Tests cover 20 injected write failures, 16 compaction cut points, earlier-segment corruption, tail repair, vote/append reply order, and one WAL sync per group.
