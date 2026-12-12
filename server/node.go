@@ -314,6 +314,12 @@ func (n *node) apply(e raft.Entry) error {
 func (q *call) reply(v any, e error) { q.out <- answer{v: v, err: e} }
 func (n *node) reject(q *call) {
 	id := n.core.Status().Leader
+	// A trailing space in grpc-message can cause HTTP/2 clients to discard
+	// the entire field. During an election there is no address to append.
+	if id == 0 {
+		q.reply(nil, status.Error(codes.FailedPrecondition, "NOT_LEADER 0"))
+		return
+	}
 	q.out <- answer{err: status.Errorf(codes.FailedPrecondition, "NOT_LEADER %d %s", id, n.config.Peers[id]), leader: id}
 }
 func (n *node) accept(q *call) error {
