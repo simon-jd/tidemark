@@ -36,6 +36,7 @@ func (n *Node) Advance(rd Ready) {
 	n.applied = n.hard.Commit
 	n.batch = Ready{}
 	n.frozen = false
+	n.advanceMembership(rd)
 	if n.role == Leader {
 		local := n.progress[n.id]
 		if n.stable > local.Match {

@@ -89,6 +89,11 @@ func (n *Node) receiveAppend(m Message) error {
 		if e.Index != m.Index+1+uint64(i) || e.Term == 0 || e.Term < lastTerm || e.Term > m.Term || e.Kind > EntryConfig {
 			return ErrInvalidMessage
 		}
+		if e.Kind == EntryConfig {
+			if _, err := decodeMembership(e.Data); err != nil {
+				return ErrInvalidMessage
+			}
+		}
 		lastTerm = e.Term
 	}
 	for i, e := range m.Entries {

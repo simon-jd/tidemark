@@ -8,10 +8,13 @@ import (
 )
 
 type Node struct {
-	reads                                 readBarrier
-	transfer                              leadershipTransfer
-	id                                    uint64
-	peers                                 []uint64
+	reads    readBarrier
+	transfer leadershipTransfer
+	id       uint64
+	membership
+	bootstrap                             membership
+	known                                 []uint64
+	configIndex, pendingConfig            uint64
 	hard, saved                           HardState
 	log                                   log
 	stable, applied                       uint64
@@ -51,21 +54,19 @@ func New(c Config) (*Node, error) {
 	if c.ElectionTick <= c.HeartbeatTick || c.HeartbeatTick < 1 || c.MaxInflight < 1 || c.MaxBytes < 1 {
 		return nil, fmt.Errorf("raft: invalid timing or replication limits")
 	}
-	peers := slices.Clone(c.Peers)
-	slices.Sort(peers)
-	if !slices.Contains(peers, c.ID) || peers[0] == 0 || len(slices.Compact(peers)) != len(peers) {
-		return nil, ErrInvalidPeer
-	}
 	l := log{base: c.Snapshot, entries: slices.Clone(c.Entries)}
 	if e := l.validate(c.HardState, c.Applied); e != nil {
 		return nil, e
 	}
 	n := &Node{
-		id: c.ID, peers: peers, hard: c.HardState, saved: c.HardState, log: l,
+		id: c.ID, hard: c.HardState, saved: c.HardState, log: l,
 		stable: l.last(), applied: c.Applied,
 		election: c.ElectionTick, heartbeat: c.HeartbeatTick,
 		maxInflight: c.MaxInflight, maxBytes: c.MaxBytes,
 		rng: c.Seed ^ (c.ID * 0x9e3779b97f4a7c15),
+	}
+	if e := n.initMembership(c); e != nil {
+		return nil, e
 	}
 	n.resetElection()
 	return n, nil
@@ -90,7 +91,7 @@ func (n *Node) Tick() {
 	n.now++
 	n.elapsed++
 	if n.role != Leader {
-		if n.elapsed >= n.timeout {
+		if n.elapsed >= n.timeout && n.isVoter(n.id) {
 			n.campaign(true, false)
 		}
 		return
@@ -126,6 +127,7 @@ func (n *Node) follow(term, leader uint64) {
 	if term > n.hard.Term {
 		n.hard.Term, n.hard.Vote = term, 0
 	}
+	n.pendingConfig = 0
 	n.role, n.lead = Follower, leader
 	n.votes = nil
 	n.active = nil
@@ -166,6 +168,7 @@ func (n *Node) won() {
 	n.elapsed = 0
 	n.votes = nil
 	n.active = make(map[uint64]uint64, len(n.peers))
+	n.restorePending()
 	n.startReplication()
 }
 func (n *Node) send(m Message) {
@@ -233,8 +236,8 @@ func (n *Node) countVote(m Message) {
 // free to collect many messages or proposals before draining Ready.
 func (n *Node) Step(m Message) error {
 	n.mutable()
-	if m.To != n.id || m.From == n.id || !slices.Contains(n.peers, m.From) {
-		return ErrInvalidPeer
+	if admitted, e := n.admit(m); !admitted {
+		return e
 	}
 	if m.Type < MsgPreVote || m.Type > MsgTimeoutNow {
 		return ErrInvalidMessage

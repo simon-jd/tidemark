@@ -107,9 +107,14 @@ type Message struct {
 }
 
 type Config struct {
-	ID    uint64
-	Peers []uint64
-	Seed  uint64
+	ID uint64
+	// Bootstrap sets are used only in the absence of durable configuration.
+	Peers    []uint64
+	Learners []uint64
+	// KnownPeers holds preconfigured IDs for prospective replication routes.
+	// It grants no voting rights and does not change the quorum.
+	KnownPeers []uint64
+	Seed       uint64
 	// Restore these four fields as a unit. Entries contains the contiguous
 	// suffix after Snapshot. Applied is the durable state-machine index.
 	HardState HardState

@@ -63,9 +63,9 @@ func (p *tracker) ack(index uint64) {
 	p.Inflight = len(p.window)
 }
 func (n *Node) startReplication() {
-	n.progress = make(map[uint64]*tracker, len(n.peers))
+	n.progress = make(map[uint64]*tracker, len(n.members))
 	n.matches = make([]uint64, len(n.peers))
-	for _, id := range n.peers {
+	for _, id := range n.members {
 		p := &tracker{}
 		p.probe(n.log.last() + 1)
 		if id == n.id {
@@ -91,6 +91,9 @@ func (n *Node) Propose(data []byte) error {
 	}
 	if n.transfer.target != 0 {
 		return ErrTransfer
+	}
+	if n.pendingConfig != 0 {
+		return ErrConfigPending
 	}
 	n.appendLocal(EntryNormal, slices.Clone(data))
 	return nil
@@ -122,7 +125,7 @@ func (n *Node) emitReplication() {
 	}
 	if n.dirty {
 		n.dirty = false
-		for _, id := range n.peers {
+		for _, id := range n.members {
 			if id != n.id {
 				n.sendApp(id, n.progress[id])
 			}
@@ -169,7 +172,7 @@ func (n *Node) sendApp(id uint64, p *tracker) {
 	}
 }
 func (n *Node) broadcastHeartbeat() {
-	for _, id := range n.peers {
+	for _, id := range n.members {
 		if id == n.id {
 			continue
 		}
