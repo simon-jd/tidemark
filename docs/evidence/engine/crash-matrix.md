@@ -39,7 +39,17 @@ For a reproduction set the failing seed in `-engine-start` and use
 `-engine-seeds=1`. The short default is a unit-test check only.
 
 The initial single-seed check at seed 47 completed all 5,000 steps,
-including 98 crashes and 22 compactions. The full sweep is pending.
+including 98 crashes and 22 compactions. The full sweep passed **1,000/1,000 seeds** in 66.988 s. It compared 5,000,000 generated steps, with the following event counters from the model runner. A batch may contain multiple mutations, so these counters do not partition the steps.
+
+| Counter | Observations |
+| --- | ---: |
+| Mutations | 3,900,512 |
+| Crash and reopen | 100,926 |
+| Flush | 54,886 |
+| Compaction | 21,957 |
+| Snapshot | 224,522 |
+| Range read | 450,283 |
+| Point read | 349,279 |
 
 These are filesystem-model results. Physical power loss is outside this test.
 
