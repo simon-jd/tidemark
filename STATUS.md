@@ -10,3 +10,6 @@
 - [x] T4.1 · Branching transactions, atomic replay position, bytewise scans and checkpoint hashing.
 - [x] T4.2 · Log-index session and lease IDs, deduplicated replies, acknowledgement watermarks and leader-local expiration scheduling.
 - [x] T2.5 · ReadIndex heartbeat witnesses and leader transfers added to simulation. 200 × 50,000 plus deterministic replay and fault switches passed before integration.
+
+- [ ] T4.3 · Ready loop, bidirectional peers and checkpoint streams passed in-memory three-server tests. Process tests await the shared host.
+- [x] T4.4 · KV wire contract frozen at `f2954a4092c3fe3d3e22b442ce709f53e1ffb8af`. Changes to kv.proto must be additive. Client discovery, lost replies, contiguous acknowledgement under concurrency and expiration passed the race detector. The tmctl and faultproxy binaries build.
