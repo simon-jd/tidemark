@@ -78,10 +78,16 @@ type peer struct {
 	incoming                *image
 	lastImage               *image
 	pending                 map[uint64]proposal
-	reads                   map[uint64]*request
+	reads                   map[uint64]readTicket
+	latestRound             uint64
+	readAcks                [6]uint64
 	prefix                  []digest
 	last                    raft.Status
 	highCommit, highApplied uint64
+}
+type readTicket struct {
+	req      *request
+	minRound uint64
 }
 type proposal struct {
 	term uint64
@@ -166,7 +172,7 @@ func Run(c Config) (result Report, err error) {
 	}
 	s.add(event{kind: partition}, 300)
 	s.add(event{kind: stop}, 350+s.rng.IntN(350))
-
+	s.add(event{kind: transfer}, 700+s.rng.IntN(1000))
 	// Reserve a quiet suffix for outstanding clients to receive their real
 	// answers and for lagging replicas to process the final committed prefix.
 	healAt := c.Events - min(c.Events/4, max(2000, c.Events/20))
@@ -269,6 +275,18 @@ func (s *system) step() {
 			s.partition()
 			s.add(e, 260+s.rng.IntN(620))
 		}
+	case transfer:
+		if s.healing {
+			return
+		}
+		if l := s.leader(); l != nil && s.enabled("transfer") && l.busy == nil {
+			to := (l.id+uint64(s.rng.IntN(s.Nodes-1)))%uint64(s.Nodes) + 1
+			if err := l.node.TransferLeader(to); err == nil {
+				s.report.Faults["transfer"]++
+				s.drive(l)
+			}
+		}
+		s.add(e, 800+s.rng.IntN(1300))
 	case background:
 		s.add(e, 16+s.rng.IntN(32))
 		if p.node != nil && p.busy == nil {
@@ -336,10 +354,20 @@ func (s *system) advance(p *peer, r raft.Ready) {
 	}
 	for _, rs := range r.ReadStates {
 		id := binary.BigEndian.Uint64(rs.Context)
-		q := p.reads[id]
+		ticket := p.reads[id]
+		q := ticket.req
 		delete(p.reads, id)
 		if q == nil || rs.Err != nil {
 			continue
+		}
+		witnesses := 1
+		for _, peer := range s.ids {
+			if peer != p.id && p.readAcks[peer] >= ticket.minRound {
+				witnesses++
+			}
+		}
+		if witnesses <= s.Nodes/2 {
+			violation("ReadBarrier", "n=%d request=%d has %d/%d fresh heartbeat witnesses", p.id, id, witnesses, s.Nodes)
 		}
 		if p.machine.applied() < rs.Index {
 			violation("ReadBarrier", "applied %d < read %d", p.machine.applied(), rs.Index)

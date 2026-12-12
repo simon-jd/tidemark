@@ -105,6 +105,8 @@ func (s *system) observe(p *peer) {
 	} else if p.last.Role == raft.Leader {
 		clear(p.pending)
 		clear(p.reads)
+		p.readAcks = [6]uint64{}
+		p.latestRound = 0
 	}
 	if st.Commit > p.last.Commit {
 		prior := min(st.Commit, uint64(len(s.checks.committed)-1))

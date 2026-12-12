@@ -64,9 +64,19 @@ func (s *system) invoke(e event) {
 	if s.Trace != nil {
 		s.trace("  request=%d leader=%d read=%t bytes=%d", q.id, p.id, q.read, len(q.data))
 	}
-	if err := p.node.Propose(q.data); err == nil {
-		st := p.node.Status()
-		p.pending[st.LastIndex] = proposal{st.Term, q}
+	if q.read {
+		if _, ok := p.reads[q.id]; !ok {
+			var id [8]byte
+			binary.BigEndian.PutUint64(id[:], q.id)
+			if p.node.ReadIndex(id[:]) == nil {
+				p.reads[q.id] = readTicket{q, p.latestRound + 1}
+			}
+		}
+	} else {
+		if err := p.node.Propose(q.data); err == nil {
+			st := p.node.Status()
+			p.pending[st.LastIndex] = proposal{st.Term, q}
+		}
 	}
 	s.drive(p)
 	s.add(e, 45+s.rng.IntN(60))
@@ -112,7 +122,10 @@ func (raftWork) open(f vfs.FS, dir string) machine {
 	}
 	return m
 }
-func (raftWork) begin(_ *system, q *request) { q.data = binary.BigEndian.AppendUint64(nil, q.id) }
+func (raftWork) begin(s *system, q *request) {
+	q.read = s.rng.IntN(4) == 0
+	q.data = binary.BigEndian.AppendUint64(nil, q.id)
+}
 func (raftWork) complete(_ *system, q *request, data []byte) {
 	if !bytes.Equal(data, q.data) {
 		violation("AcknowledgedWrite", "request %d completed from a different log entry", q.id)
@@ -148,5 +161,5 @@ func (m *logMachine) apply(e raft.Entry) ([]byte, error) {
 	m.hash = hashEntry(m.hash, e)
 	return e.Data, nil
 }
-func (m *logMachine) read([]byte) ([]byte, error) { panic("no point reads in protocol workload") }
-func (m *logMachine) background() error           { return nil }
+func (m *logMachine) read(data []byte) ([]byte, error) { return data, nil }
+func (m *logMachine) background() error                { return nil }

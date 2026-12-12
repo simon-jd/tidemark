@@ -9,3 +9,4 @@
 - [x] T3.1 · Protocol-only simulation passed 200 seeds × 50,000 events in 5.094 s on one Go scheduler thread. Trace repeatability is checked separately.
 - [x] T4.1 · Branching transactions, atomic replay position, bytewise scans and checkpoint hashing.
 - [x] T4.2 · Log-index session and lease IDs, deduplicated replies, acknowledgement watermarks and leader-local expiration scheduling.
+- [x] T2.5 · ReadIndex heartbeat witnesses and leader transfers added to simulation. 200 × 50,000 plus deterministic replay and fault switches passed before integration.

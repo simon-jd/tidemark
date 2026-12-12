@@ -136,6 +136,9 @@ func (s *system) partition() {
 }
 func (s *system) emit(p *peer, m raft.Message) {
 	s.checkReply(p, m)
+	if m.Type == raft.MsgHeartbeat {
+		p.latestRound = max(p.latestRound, m.ReadID)
+	}
 	if s.blocked[m.From][m.To] || s.chance("loss", 32) {
 		return
 	}
@@ -157,6 +160,9 @@ func (s *system) emit(p *peer, m raft.Message) {
 }
 func (s *system) receive(p *peer, e event) {
 	p.incoming = e.snap
+	if e.msg.Type == raft.MsgHeartbeatResp && !e.msg.Reject && e.msg.Term == p.node.Status().Term {
+		p.readAcks[e.msg.From] = max(p.readAcks[e.msg.From], e.msg.ReadID)
+	}
 	if err := p.node.Step(e.msg); err != nil {
 		violation("Protocol", "node %d %v: %v", p.id, e.msg.Type, err)
 	}

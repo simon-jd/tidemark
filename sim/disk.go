@@ -83,7 +83,9 @@ func (s *system) boot(p *peer) {
 	p.highCommit = hs.Commit
 	p.stableLast = snap.Index + uint64(len(ents))
 	p.last = raft.Status{}
-	p.reads = map[uint64]*request{}
+	p.reads = map[uint64]readTicket{}
+	p.readAcks = [6]uint64{}
+	p.latestRound = 0
 	p.pending = map[uint64]proposal{}
 	s.resetPrefix(p, snap)
 	s.recordEntries(p, ents)
