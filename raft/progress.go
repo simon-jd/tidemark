@@ -89,6 +89,9 @@ func (n *Node) Propose(data []byte) error {
 	if n.role != Leader {
 		return ErrNotLeader
 	}
+	if n.transfer.target != 0 {
+		return ErrTransfer
+	}
 	n.appendLocal(EntryNormal, slices.Clone(data))
 	return nil
 }
@@ -125,6 +128,7 @@ func (n *Node) emitReplication() {
 			}
 		}
 	}
+	n.driveTransfer()
 	if n.announce {
 		n.announce = false
 		n.broadcastHeartbeat()
@@ -177,7 +181,7 @@ func (n *Node) broadcastHeartbeat() {
 		if !ok {
 			i = 0
 		}
-		n.send(Message{Type: MsgHeartbeat, To: id, Index: i, LogTerm: t, Commit: i})
+		n.send(Message{Type: MsgHeartbeat, To: id, Index: i, LogTerm: t, Commit: i, ReadID: n.reads.latest()})
 	}
 }
 func (n *Node) heartbeatResponse(m Message) {

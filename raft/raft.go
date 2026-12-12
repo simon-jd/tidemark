@@ -8,6 +8,8 @@ import (
 )
 
 type Node struct {
+	reads                                 readBarrier
+	transfer                              leadershipTransfer
 	id                                    uint64
 	peers                                 []uint64
 	hard, saved                           HardState
@@ -111,12 +113,18 @@ func (n *Node) Tick() {
 	}
 }
 func (n *Node) follow(term, leader uint64) {
-	if term > n.hard.Term {
-		n.hard.Term, n.hard.Vote = term, 0
+	if n.role == Leader {
+		n.reads.cancel()
+		n.transfer = leadershipTransfer{}
+	}
+	if term > n.hard.Term || n.role == Leader {
 		// Replies to a previous term may describe state overwritten later in
 		// this very batch. Let the old sender time out and learn the new term.
 		n.messages = nil
 		n.immediate = nil
+	}
+	if term > n.hard.Term {
+		n.hard.Term, n.hard.Vote = term, 0
 	}
 	n.role, n.lead = Follower, leader
 	n.votes = nil
@@ -231,6 +239,12 @@ func (n *Node) Step(m Message) error {
 	if m.Type < MsgPreVote || m.Type > MsgTimeoutNow {
 		return ErrInvalidMessage
 	}
+	// Recent leader contact suppresses disruptive campaigns from isolated
+	// peers. A requested handoff bypasses this check and pre-vote.
+	if m.Type == MsgVote && m.Term > n.hard.Term && !m.Force && n.lead != 0 && n.elapsed < n.election {
+		n.send(Message{Type: MsgVoteResp, To: m.From, Reject: true})
+		return nil
+	}
 	if m.Term > n.hard.Term && m.Type != MsgPreVote && !(m.Type == MsgPreVoteResp && !m.Reject) {
 		n.follow(m.Term, 0)
 	}
@@ -250,6 +264,8 @@ func (n *Node) Step(m Message) error {
 		return nil
 	}
 	switch m.Type {
+	case MsgTimeoutNow:
+		n.timeoutNow(m)
 	case MsgPreVoteResp, MsgVoteResp:
 		n.countVote(m)
 	case MsgApp:
@@ -274,6 +290,7 @@ func (n *Node) Step(m Message) error {
 				n.appendResponse(m)
 			} else if !m.Reject {
 				n.heartbeatResponse(m)
+				n.confirmRead(m.From, m.ReadID)
 			}
 		}
 	}
