@@ -80,3 +80,8 @@ func (m *Machine) Validate(c *pb.Command) error {
 	}
 	return nil
 }
+
+// ValidateRange distinguishes invalid client input from a fatal read error.
+func (m *Machine) ValidateRange(r *pb.RangeRequest) error {
+	return m.bounds(r.GetKey(), r.GetRangeEnd())
+}

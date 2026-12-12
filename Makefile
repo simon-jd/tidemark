@@ -26,3 +26,8 @@ chaos: build
 	$(GO) run ./chaos/cmd/chaosrun
 bench:
 	$(MAKE) -C bench
+
+.PHONY: integration
+TM_DATA ?= /mnt/dev-data/tidemark-data
+integration: build
+	TM_DATA=$(TM_DATA) TM_BIN=$(CURDIR)/bin $(GO) test -tags integration -count=1 -timeout=5m -v ./integration
