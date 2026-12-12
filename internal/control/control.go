@@ -16,6 +16,12 @@ import (
 )
 
 func Listen(ctx context.Context, path string, command func(string) (string, error)) (net.Listener, error) {
+	return ListenAfter(ctx, path, command, nil)
+}
+
+// ListenAfter invokes after when a reply has been written and the socket
+// closed, allowing a simulated shutdown to acknowledge its control command.
+func ListenAfter(ctx context.Context, path string, command func(string) (string, error), after func(string, error)) (net.Listener, error) {
 	if path == "" {
 		return nil, errors.New("missing control socket path")
 	}
@@ -58,7 +64,11 @@ func Listen(ctx context.Context, path string, command func(string) (string, erro
 				if e != nil && e != io.EOF {
 					return
 				}
-				out, e := command(strings.TrimSpace(b))
+				line := strings.TrimSpace(b)
+				out, e := command(line)
+				if after != nil {
+					defer func() { c.Close(); after(line, e) }()
+				}
 				if e != nil {
 					fmt.Fprintln(c, "ERR", e)
 					return

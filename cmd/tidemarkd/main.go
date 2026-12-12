@@ -7,9 +7,12 @@ import (
 	"errors"
 	"flag"
 	"fmt"
+	"github.com/simon-jd/tidemark/internal/control"
+	"github.com/simon-jd/tidemark/vfs"
 	"net"
 	"os"
 	"os/signal"
+	"sync/atomic"
 	"syscall"
 	"time"
 
@@ -39,7 +42,12 @@ func run() error {
 	flag.Uint64Var(&c.SnapshotEntries, "snapshot-entries", 32768, "entries between automatic checkpoints")
 	flag.Uint64Var(&c.SnapshotBytes, "snapshot-bytes", 96<<20, "applied log bytes between checkpoints")
 	flag.IntVar(&c.MaxBatch, "max-batch", 256, "maximum queued calls per Ready group")
+	faultfs := flag.Bool("faultfs", false, "enable simulated loss of dirty file tails (tests only)")
+	socket := flag.String("control", "", "private Unix socket for fault injection")
 	flag.Parse()
+	if *faultfs != (*socket != "") {
+		return errors.New("use --faultfs and --control together")
+	}
 	if c.Data == "" || ttl.Milliseconds() < 1 || c.Tick <= 0 {
 		return errors.New("set --data, positive --tick and --session-ttl >= 1ms")
 	}
@@ -68,5 +76,39 @@ func run() error {
 	defer lis.Close()
 	ctx, cancel := signal.NotifyContext(context.Background(), os.Interrupt, syscall.SIGTERM)
 	defer cancel()
-	return server.Serve(ctx, lis, c)
+	var cutting atomic.Bool
+	if *faultfs {
+		power := vfs.NewPowerFS(vfs.OS{})
+		c.FS = power
+		busy := errors.New("already shutting down")
+		l, e := control.ListenAfter(ctx, *socket, func(line string) (string, error) {
+			if line != "powerloss" {
+				return "", errors.New("expected powerloss")
+			}
+			if !cutting.CompareAndSwap(false, true) {
+				return "", busy
+			}
+			lost, e := power.Cut()
+			fmt.Fprintf(os.Stderr, "powerloss lost_bytes=%d error=%v\n", lost, e)
+			return "", e
+		}, func(line string, e error) {
+			if line == "powerloss" && e != busy {
+				if e != nil {
+					os.Exit(87)
+				}
+				os.Exit(86)
+			}
+		})
+		if e != nil {
+			return e
+		}
+		defer l.Close()
+	}
+	err = server.Serve(ctx, lis, c)
+	// A concurrent writer can observe the fail-stop barrier first. The
+	// controller must finish truncation and send its reply before exiting.
+	if cutting.Load() {
+		select {}
+	}
+	return err
 }
