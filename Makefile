@@ -31,3 +31,9 @@ bench:
 TM_DATA ?= /mnt/dev-data/tidemark-data
 integration: build
 	TM_DATA=$(TM_DATA) TM_BIN=$(CURDIR)/bin $(GO) test -tags integration -count=1 -timeout=5m -v ./integration
+
+.PHONY: sim-mutations
+sim-mutations:
+	@set -e; for bug in vote_ignores_log commit_old_term no_truncate vote_before_fsync readindex_no_quorum; do \
+		BUG=$$bug bash scripts/sim-long.sh; \
+	done

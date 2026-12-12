@@ -43,6 +43,10 @@ func (s *system) invoke(e event) {
 		if s.healing {
 			return
 		}
+		if w, ok := s.workload.(*kvWork); ok && !w.ready(e.client) {
+			s.add(e, 12)
+			return
+		}
 		q = &request{id: uint64(s.report.Events), client: e.client, start: s.report.Events}
 		s.workload.begin(s, q)
 		s.flights[e.client] = q
@@ -107,8 +111,13 @@ func (s *system) response(e event) {
 // It provides a cheap independent oracle for replay and snapshot restores.
 type raftWork struct{}
 
-func workloadFor(Config) program { return raftWork{} }
-func (raftWork) clients() int    { return 3 }
+func workloadFor(c Config) program {
+	if c.RaftOnly {
+		return raftWork{}
+	}
+	return new(kvWork)
+}
+func (raftWork) clients() int { return 3 }
 func (raftWork) open(f vfs.FS, dir string) machine {
 	must(f.MkdirAll(dir))
 	m := &logMachine{f: f, dir: dir}

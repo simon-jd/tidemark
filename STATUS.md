@@ -14,3 +14,5 @@
 - [ ] T4.3 · Ready loop, bidirectional peers and checkpoint streams passed in-memory three-server tests. Process tests await the shared host.
 - [x] T4.4 · KV wire contract frozen at `f2954a4092c3fe3d3e22b442ce709f53e1ffb8af`. Changes to kv.proto must be additive. Client discovery, lost replies, contiguous acknowledgement under concurrency and expiration passed the race detector. The tmctl and faultproxy binaries build.
 - [x] T2.6 · The core supports one membership change at a time. Continuous remove, catch-up and promotion exposed a liveness issue when the next leader removed itself before a promoted survivor learned the configuration. The leader now waits for durable commit acknowledgements from retained voters. The protocol run with rotation passed 200 × 50,000 in 4.597 s before merge.
+- [ ] T3.2 · The KV run passed 200 × 50,000 in 16.207 s on one Go scheduler thread. Both Porcupine models passed negative controls. Workers fail closed on truncated runs and timeouts. Full counts await the measurement window.
+- [ ] T3.3 · Five independent mutation builds compiled. The short control detected a safety violation in each. Long evidence is still pending.
