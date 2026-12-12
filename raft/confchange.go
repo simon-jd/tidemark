@@ -165,8 +165,19 @@ func (n *Node) ProposeConfigChange(change ConfigChange) error {
 		if !slices.Contains(n.members, id) {
 			return ErrConfigUnchanged
 		}
-		if len(voters) == 1 && voters[0] == id {
-			return ErrInvalidChange
+		if n.isVoter(id) {
+			if len(voters) == 1 {
+				return ErrInvalidChange
+			}
+			// The previous change might have promoted a learner. Acknowledging
+			// the entry alone does not tell us it knows it may now cast a vote.
+			// Keep the existing quorum until each surviving voter has learned
+			// that configuration, including after a crash and a leader change.
+			for _, voter := range n.peers {
+				if voter != id && voter != n.id && n.progress[voter].Committed < n.configIndex {
+					return ErrConfigPending
+				}
+			}
 		}
 		voters = remove(voters)
 		learners = remove(learners)

@@ -64,7 +64,7 @@ func (n *Node) receiveSnapshot(m Message) error {
 		n.stable = min(n.stable, n.applied)
 		n.pendingSnapshot = &s
 	}
-	n.send(Message{Type: MsgSnapResp, To: m.From, Index: s.Index})
+	n.send(Message{Type: MsgSnapResp, To: m.From, Index: s.Index, Commit: n.hard.Commit})
 	return nil
 }
 func (n *Node) snapshotResponse(m Message) {

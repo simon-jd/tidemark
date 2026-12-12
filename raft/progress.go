@@ -18,8 +18,10 @@ const (
 // Progress is a read-only copy of a leader's knowledge of one peer.
 // Match indexes confirmed durable entries. Next is optimistic in Replicate.
 type Progress struct {
-	State         ProgressState
-	Match, Next   uint64
+	State       ProgressState
+	Match, Next uint64
+	// Committed is the follower commit watermark last reported after sync.
+	Committed     uint64
 	Paused        bool
 	Inflight      int
 	SnapshotIndex uint64
@@ -70,6 +72,7 @@ func (n *Node) startReplication() {
 		p.probe(n.log.last() + 1)
 		if id == n.id {
 			p.ack(n.stable)
+			p.Committed = n.saved.Commit
 		}
 		n.progress[id] = p
 	}
@@ -234,4 +237,14 @@ func (n *Node) appendResponse(m Message) {
 		n.maybeCommit()
 	}
 	n.dirty = true
+}
+
+// A match proves durable log replication. A commit watermark also proves
+// that a recovering peer will reconstruct the corresponding voter set.
+func (n *Node) recordCommit(m Message) {
+	if m.Reject {
+		return
+	}
+	p := n.progress[m.From]
+	p.Committed = max(p.Committed, min(m.Commit, p.Match, n.hard.Commit))
 }

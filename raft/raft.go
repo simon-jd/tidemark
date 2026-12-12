@@ -279,13 +279,14 @@ func (n *Node) Step(m Message) error {
 		if n.role == Leader {
 			n.active[m.From] = n.now
 			n.snapshotResponse(m)
+			n.recordCommit(m)
 		}
 	case MsgHeartbeat:
 		n.follow(m.Term, m.From)
 		if t, ok := n.log.term(m.Index); ok && t == m.LogTerm {
 			n.hard.Commit = max(n.hard.Commit, min(m.Index, m.Commit))
 		}
-		n.send(Message{Type: MsgHeartbeatResp, To: m.From, ReadID: m.ReadID})
+		n.send(Message{Type: MsgHeartbeatResp, To: m.From, ReadID: m.ReadID, Commit: n.hard.Commit})
 	case MsgAppResp, MsgHeartbeatResp:
 		if n.role == Leader {
 			n.active[m.From] = n.now
@@ -295,6 +296,7 @@ func (n *Node) Step(m Message) error {
 				n.heartbeatResponse(m)
 				n.confirmRead(m.From, m.ReadID)
 			}
+			n.recordCommit(m)
 		}
 	}
 	return nil

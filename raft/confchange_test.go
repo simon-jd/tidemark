@@ -294,3 +294,29 @@ func TestVoterSetRebuiltFromSnapshotWithoutBootstrap(t *testing.T) {
 	n := node(t, Config{ID: 4, Snapshot: Snapshot{Index: 6, Term: 2, Voters: []uint64{1, 2, 3, 4}}, HardState: HardState{Term: 3, Commit: 6}, Applied: 6})
 	wantMembers(t, n, []uint64{1, 2, 3, 4}, nil)
 }
+
+// A newly promoted replica can acknowledge the promotion entry while its
+// durable commit still stops just before it. If the old leader immediately
+// removes itself from a three-voter group, the second survivor must have
+// learned that it can vote. Otherwise a healed two-node group cannot elect.
+func TestRemovalWaitsForPromotedSurvivorToKnowItCanVote(t *testing.T) {
+	g := dynamicGroup(t, []uint64{1, 2}, []uint64{3})
+	l := elect(t, g)
+	mustChange(t, l, PromoteLearner, 3)
+	promotion := l.log.last()
+	drain(t, g, func(m Message) bool { return m.To == 3 && m.Commit >= promotion })
+	if p, ok := l.Progress(3); !ok || p.Match != promotion {
+		t.Fatal("learner did not first acknowledge the log", p)
+	}
+	wantMembers(t, g[2], []uint64{1, 2}, []uint64{3})
+	if e := l.ProposeConfigChange(ConfigChange{Type: RemoveMember, ID: l.id}); !errors.Is(e, ErrConfigPending) {
+		t.Fatalf("removal raced promotion notice: %v", e)
+	}
+	tickGroup(t, g, nil)
+	wantMembers(t, g[2], []uint64{1, 2, 3}, nil)
+	mustChange(t, l, RemoveMember, l.id)
+	drain(t, g, nil)
+	if next := elect(t, g); next == l {
+		t.Fatal("removed leader remained active")
+	}
+}

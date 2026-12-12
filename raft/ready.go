@@ -39,6 +39,7 @@ func (n *Node) Advance(rd Ready) {
 	n.advanceMembership(rd)
 	if n.role == Leader {
 		local := n.progress[n.id]
+		local.Committed = n.saved.Commit
 		if n.stable > local.Match {
 			local.ack(n.stable)
 			n.maybeCommit()

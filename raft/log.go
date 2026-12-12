@@ -63,7 +63,7 @@ func (n *Node) Entry(index uint64) (Entry, bool) {
 
 func (n *Node) receiveAppend(m Message) error {
 	n.follow(m.Term, m.From)
-	reply := Message{Type: MsgAppResp, To: m.From, Index: m.Index}
+	reply := Message{Type: MsgAppResp, To: m.From, Index: m.Index, Commit: n.hard.Commit}
 	prev, ok := n.log.term(m.Index)
 	if !ok || prev != m.LogTerm {
 		if m.Index < n.log.base.Index {
@@ -120,6 +120,7 @@ func (n *Node) receiveAppend(m Message) error {
 	// A delayed partial append may match only a prefix of a divergent log.
 	// Never promote the follower's unmatched tail to committed status.
 	n.hard.Commit = max(n.hard.Commit, min(m.Commit, reply.Index, n.log.last()))
+	reply.Commit = n.hard.Commit
 	n.send(reply)
 	return nil
 }
