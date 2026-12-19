@@ -65,3 +65,39 @@ func TestRejectInvalid(t *testing.T) {
 		t.Fatal("invalid load accepted")
 	}
 }
+
+func TestNearestRanks(t *testing.T) {
+	values := make([]int64, 1024)
+	for i := range values {
+		values[i] = int64(len(values) - i)
+	}
+	if got := quantiles(values); got != [5]int64{512, 973, 1014, 1023, 1024} {
+		t.Fatal(got)
+	}
+}
+
+func TestFullScanRejectsMissingOrUnexpectedRows(t *testing.T) {
+	dir := t.TempDir()
+	db, err := openStore(dir, "tidemark", false)
+	if err != nil {
+		t.Fatal(err)
+	}
+	rows := make([]datum, 200)
+	for i := range rows {
+		rows[i].generate(42, uint32(i))
+	}
+	if err = db.write(rows); err != nil {
+		t.Fatal(err)
+	}
+	if err = db.Close(); err != nil {
+		t.Fatal(err)
+	}
+	if _, err = checkAll(dir, 200, 42); err != nil {
+		t.Fatal(err)
+	}
+	for _, input := range [][2]uint64{{199, 42}, {201, 42}, {200, 47}} {
+		if _, err = checkAll(dir, input[0], input[1]); err == nil {
+			t.Fatal(input)
+		}
+	}
+}

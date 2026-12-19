@@ -13,6 +13,7 @@ import (
 	"os"
 	"path/filepath"
 	"runtime"
+	"runtime/pprof"
 	"syscall"
 	"time"
 
@@ -56,29 +57,32 @@ type config struct {
 	Batch   int    `json:"batch"`
 	Reads   int    `json:"reads"`
 	Seed    uint64 `json:"seed"`
+	Qualify bool   `json:"-"`
+	Profile string `json:"-"`
 }
 type report struct {
 	config
-	Start            time.Time     `json:"start_utc"`
-	Go               string        `json:"go"`
-	Procs            int           `json:"gomaxprocs"`
-	Records          uint64        `json:"records"`
-	Users            uint64        `json:"user_bytes"`
-	Batches          int           `json:"synced_batches"`
-	FillSeconds      float64       `json:"fill_seconds"`
-	FillRate         float64       `json:"fill_ops_per_s"`
-	FlushSeconds     float64       `json:"flush_seconds"`
-	Engine           *engine.Stats `json:"tidemark,omitempty"`
-	Amplification    float64       `json:"write_amplification,omitempty"`
-	Verified         int           `json:"verified_readrandom"`
-	ReadSeconds      float64       `json:"read_seconds,omitempty"`
-	ReadRate         float64       `json:"read_ops_per_s,omitempty"`
-	ReadBlocks       float64       `json:"data_blocks_per_lookup,omitempty"`
-	VFSBlocks        float64       `json:"vfs_data_blocks_per_lookup,omitempty"`
-	CacheHits        uint64        `json:"data_block_hits,omitempty"`
-	CacheMisses      uint64        `json:"data_block_misses,omitempty"`
-	SampledDiskBytes int64         `json:"sampled_peak_file_bytes"`
-	MaxRSSKiB        int64         `json:"process_max_rss_kib"`
+	Start            time.Time      `json:"start_utc"`
+	Go               string         `json:"go"`
+	Procs            int            `json:"gomaxprocs"`
+	Records          uint64         `json:"records"`
+	Users            uint64         `json:"user_bytes"`
+	Batches          int            `json:"synced_batches"`
+	FillSeconds      float64        `json:"fill_seconds"`
+	FillRate         float64        `json:"fill_ops_per_s"`
+	FlushSeconds     float64        `json:"flush_seconds"`
+	Engine           *engine.Stats  `json:"tidemark,omitempty"`
+	Amplification    float64        `json:"write_amplification,omitempty"`
+	Verified         int            `json:"verified_readrandom"`
+	ReadSeconds      float64        `json:"read_seconds,omitempty"`
+	ReadRate         float64        `json:"read_ops_per_s,omitempty"`
+	ReadBlocks       float64        `json:"data_blocks_per_lookup,omitempty"`
+	VFSBlocks        float64        `json:"vfs_data_blocks_per_lookup,omitempty"`
+	CacheHits        uint64         `json:"data_block_hits,omitempty"`
+	CacheMisses      uint64         `json:"data_block_misses,omitempty"`
+	SampledDiskBytes int64          `json:"sampled_peak_file_bytes"`
+	MaxRSSKiB        int64          `json:"process_max_rss_kib"`
+	Timing           *qualification `json:"timing,omitempty"`
 }
 
 func sample(dir string, out *report) error {
@@ -121,15 +125,26 @@ func fill(dir string, out *report) (err error) {
 		return err
 	}
 	defer func() { err = errors.Join(err, db.Close()) }()
+	var batches []int64
+	if out.Timing != nil {
+		batches = make([]int64, 0, (len(ids)+len(rows)-1)/len(rows))
+	}
 	start := time.Now()
 	nextSample := (256 << 20) / rowBytes
 	for i := 0; i < len(ids); {
+		var begin time.Time
+		if batches != nil {
+			begin = time.Now()
+		}
 		n := min(len(rows), len(ids)-i)
 		for j := range n {
 			rows[j].generate(out.Seed, ids[i+j])
 		}
 		if err = db.write(rows[:n]); err != nil {
 			return err
+		}
+		if batches != nil {
+			batches = append(batches, time.Since(begin).Nanoseconds())
 		}
 		out.Batches++
 		i += n
@@ -147,6 +162,10 @@ func fill(dir string, out *report) (err error) {
 		return err
 	}
 	out.FlushSeconds = time.Since(flushStart).Seconds()
+	if batches != nil {
+		out.Timing.BatchNS = quantiles(batches)
+		out.Timing.IncludeFlushRate = float64(out.Records) / (out.FillSeconds + out.FlushSeconds)
+	}
 	if err = sample(dir, out); err != nil {
 		return err
 	}
@@ -168,17 +187,31 @@ func read(dir string, out *report) (err error) {
 	before := db.stats()
 	rng := rand.New(rand.NewPCG(out.Seed, 0x72656164))
 	var row datum
+	var times []int64
+	if out.Timing != nil {
+		times = make([]int64, 0, out.Reads)
+	}
 	start := time.Now()
 	for i := 0; i < out.Reads; i++ {
+		var begin time.Time
+		if times != nil {
+			begin = time.Now()
+		}
 		id := rng.Uint32N(uint32(out.Records))
 		row.generate(out.Seed, id)
 		if err = db.verify(&row); err != nil {
 			return fmt.Errorf("readrandom %d id %d: %w", i, id, err)
 		}
+		if times != nil {
+			times = append(times, time.Since(begin).Nanoseconds())
+		}
 		out.Verified++
 	}
 	out.ReadSeconds = time.Since(start).Seconds()
 	out.ReadRate = float64(out.Verified) / out.ReadSeconds
+	if times != nil {
+		out.Timing.ReadNS = quantiles(times)
+	}
 	if end := db.stats(); end != nil {
 		out.CacheMisses = end.BlockReads - before.BlockReads
 		out.CacheHits = end.CacheHits - before.CacheHits
@@ -204,8 +237,49 @@ func run(cfg config) (out report, err error) {
 	defer func() { err = errors.Join(err, os.RemoveAll(dir)) }()
 	out = report{config: cfg, Start: time.Now().UTC(), Go: runtime.Version(), Procs: runtime.GOMAXPROCS(0), Users: uint64(cfg.MiB) << 20}
 	out.Records = out.Users / rowBytes
-	if err = fill(dir, &out); err != nil {
+	if cfg.Qualify {
+		if cfg.Backend != "tidemark" || cfg.Reads == 0 {
+			return out, errors.New("qualification needs Tidemark and verified reads")
+		}
+		warm := config{Root: cfg.Root, Backend: cfg.Backend, Fill: cfg.Fill, Batch: cfg.Batch, MiB: 64, Reads: 4096, Seed: cfg.Seed}
+		if _, err = run(warm); err != nil {
+			return out, err
+		}
+		out.Timing = &qualification{}
+	}
+	if cfg.Profile != "" {
+		f, e := os.OpenFile(cfg.Profile, os.O_EXCL|os.O_CREATE|os.O_WRONLY, 0600)
+		if e != nil {
+			return out, e
+		}
+		defer func() { err = errors.Join(err, f.Close()) }()
+		if e = pprof.StartCPUProfile(f); e != nil {
+			return out, e
+		}
+	}
+	var before usage
+	if cfg.Qualify {
+		before, err = getUsage()
+		if err != nil {
+			return out, err
+		}
+	}
+	err = fill(dir, &out)
+	if cfg.Profile != "" {
+		pprof.StopCPUProfile()
+	}
+	if err != nil {
 		return out, err
+	}
+	if cfg.Qualify {
+		after, e := getUsage()
+		if e != nil {
+			return out, e
+		}
+		out.Timing.CPUNS = after.cpu - before.cpu
+		out.Timing.Allocated = after.alloc - before.alloc
+		out.Timing.GCPauseNS = after.pause - before.pause
+		out.Timing.Collections = after.cycles - before.cycles
 	}
 	if cfg.Reads > 0 {
 		if err = read(dir, &out); err != nil {
@@ -217,6 +291,15 @@ func run(cfg config) (out report, err error) {
 		return out, err
 	}
 	out.MaxRSSKiB = usage.Maxrss
+	if runtime.GOOS == "darwin" {
+		out.MaxRSSKiB /= 1024
+	}
+	if cfg.Qualify {
+		out.Timing.Hash, err = checkAll(dir, out.Records, cfg.Seed)
+		if err != nil {
+			return out, err
+		}
+	}
 	return out, nil
 }
 
@@ -229,6 +312,8 @@ func main() {
 	flag.IntVar(&cfg.Batch, "batch", 256, "rows per WAL sync")
 	flag.IntVar(&cfg.Reads, "reads", 100000, "uniform successful lookups after reopening, zero disables reads")
 	flag.Uint64Var(&cfg.Seed, "seed", 1, "permutation and data seed")
+	flag.BoolVar(&cfg.Qualify, "qualify", false, "warm up on a separate DB, time calls and verify the full reopened data set")
+	flag.StringVar(&cfg.Profile, "cpuprofile", "", "record CPU profile of the fill and final flush")
 	flag.Parse()
 	out, err := run(cfg)
 	if err == nil {
