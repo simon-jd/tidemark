@@ -63,3 +63,37 @@ func TestTombstonesAndSnapshots(t *testing.T) {
 		})
 	}
 }
+
+func TestPickMinimizesDestinationBytesPerSourceByte(t *testing.T) {
+	// Source file 1 is oldest. Source 3 touches more destination bytes than
+	// file 2 but less per byte removed. Shared boundary keys count as overlap.
+	files := []manifest.File{
+		{ID: 1, Level: 1, First: []byte("a"), Last: []byte("b"), Size: 100},
+		{ID: 2, Level: 1, First: []byte("c"), Last: []byte("f"), Size: 40},
+		{ID: 3, Level: 1, First: []byte("g"), Last: []byte("z"), Size: 200},
+		{ID: 4, Level: 2, First: []byte("a"), Last: []byte("a"), Size: 400},
+		{ID: 5, Level: 2, First: []byte("b"), Last: []byte("e"), Size: 100},
+		{ID: 6, Level: 2, First: []byte("g"), Last: []byte("s"), Size: 150},
+		{ID: 7, Level: 2, First: []byte("z"), Last: []byte("zz"), Size: 50},
+	}
+	check := func(want ...uint64) {
+		t.Helper()
+		v, err := (manifest.Version{}).With(manifest.Edit{Add: files})
+		if err != nil {
+			t.Fatal(err)
+		}
+		p, ok := Pick(v, 4, 300)
+		var got []uint64
+		for _, f := range p.Inputs {
+			got = append(got, f.ID)
+		}
+		if !ok || p.Level != 1 || !slices.Equal(got, want) {
+			t.Fatalf("picked %v, expected %v", got, want)
+		}
+	}
+	check(3, 6, 7)
+	files[1].Size = 100
+	check(2, 5) // equal cost goes to the oldest
+	files[4].Last = []byte("b")
+	check(2) // no overlap is cheapest
+}
