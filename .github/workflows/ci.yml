@@ -12,10 +12,10 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 35
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      - uses: actions/setup-go@v5
+      - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
         with:
           go-version: '1.27.1'
           cache-dependency-path: |
@@ -27,6 +27,7 @@ jobs:
         run: |
           python3 scripts/replay_engine.py --verify docs/evidence/engine/replay/picker
           python3 scripts/replay_engine.py --verify docs/evidence/engine/replay/final
+          python3 scripts/replay_engine.py --verify docs/evidence/engine/replay/sequential
       - run: make -C bench test verify-evidence
       - run: cd bench/pebble && go test -race ./... && go vet ./...
       - name: Model comparison and crash cuts
@@ -50,10 +51,10 @@ jobs:
           - '--mode smoke --start 5 --count 4'
           - '--mode mixed --start 1 --count 1'
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      - uses: actions/setup-go@v5
+      - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
         with:
           go-version: '1.27.1'
           cache-dependency-path: go.sum
@@ -65,7 +66,7 @@ jobs:
           make chaos CHAOS_ARGS="$CASES"
       - name: Retain independent fault records
         if: always()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: fault-records-${{ strategy.job-index }}
           path: bin/chaos/*.json
