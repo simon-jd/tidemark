@@ -59,6 +59,7 @@ The [example](scripts/example.sh) starts three local members in an isolated temp
 
 ## Evidence
 
+- [Compaction replay](PERF_REPORT.md) compares the original picker, overlap-aware selection and bounded sequential reads on six matched 1 GiB shuffled fills. It includes WAL-synced batch tails and a full reopened scan.
 - [Storage recovery](docs/evidence/engine/crash-matrix.md) covers 100 crash cuts and 5 million reference-model steps, including 100,926 simulated crashes.
 - [Deterministic simulation](docs/evidence/sim/README.md) covers 10,000 seeds, 2 billion events and 314,923 Porcupine histories. No invariant violation, illegal history or timeout was observed in the unmodified build.
 - [Five-process fault tests](docs/evidence/chaos/README.md) passed 30/30 three-minute mixed runs with 1,345,708 completed calls, 494,153 acknowledged mutations and zero unresolved outcomes. The eight two-minute individual controls and the additional dirty-log control are listed separately.
@@ -90,4 +91,4 @@ make -C bench test verify-evidence
 
 One Raft group serves the current keyspace. There is no sharding, joint consensus, historical KV read or clock-based lease read. Membership changes proceed one member at a time. To go from two voters to one, first transfer leadership to the voter that will remain. Watch is opt-in and replays only a bounded local history. An expired session leaves a pending write's outcome unknown. The client surfaces this case to the application.
 
-This is an experimental system for an isolated network. The gRPC endpoints are unauthenticated. Keep them on loopback. All published measurements use one host and a shared NVMe device. Process kills and simulated power loss have different failure boundaries. Neither exercises a physical device outage.
+This is an experimental system for an isolated network. The gRPC endpoints are unauthenticated. Keep them on loopback. Each comparison uses a single host. The replicated benchmarks use a shared NVMe device. The newer compaction replay uses its own local disk. Process kills and simulated power loss have different failure boundaries. Neither exercises a physical device outage.

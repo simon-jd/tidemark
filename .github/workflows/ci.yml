@@ -1,0 +1,72 @@
+name: Tidemark checks
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  checks:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 35
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-go@v5
+        with:
+          go-version: '1.27.1'
+          cache-dependency-path: |
+            go.sum
+            bench/go.sum
+            bench/pebble/go.sum
+      - run: make test vet race check-campaigns
+      - name: Validate the pinned engine comparisons
+        run: |
+          python3 scripts/replay_engine.py --verify docs/evidence/engine/replay/picker
+          python3 scripts/replay_engine.py --verify docs/evidence/engine/replay/final
+      - run: make -C bench test verify-evidence
+      - run: cd bench/pebble && go test -race ./... && go vet ./...
+      - name: Model comparison and crash cuts
+        run: |
+          GOMAXPROCS=2 go test ./engine -count=1 -timeout 30m -parallel 2 -v \
+            -run '^Test(CrashMatrix|EngineModel)$' -args -engine-seeds=1000 -engine-steps=5000
+      - name: Three-member failover, lost replies, session expiry and restart
+        run: |
+          export TM_DATA="$(mktemp -d)"
+          make integration
+          bash scripts/example.sh
+
+  process-faults:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        workload:
+          - '--mode smoke --start 1 --count 4'
+          - '--mode smoke --start 5 --count 4'
+          - '--mode mixed --start 1 --count 1'
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-go@v5
+        with:
+          go-version: '1.27.1'
+          cache-dependency-path: go.sum
+      - name: Five-member fault checks
+        env:
+          CASES: ${{ matrix.workload }}
+        run: |
+          export TM_DATA="$(mktemp -d)"
+          make chaos CHAOS_ARGS="$CASES"
+      - name: Retain independent fault records
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: fault-records-${{ strategy.job-index }}
+          path: bin/chaos/*.json
+          if-no-files-found: error

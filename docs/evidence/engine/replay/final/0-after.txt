@@ -1,0 +1,114 @@
+File: enginebench
+Type: cpu
+Time: 2026-12-19 14:13:30 PST
+Duration: 8.02s, Total samples = 5.53s (68.99%)
+Showing nodes accounting for 5.36s, 96.93% of 5.53s total
+Dropped 63 nodes (cum <= 0.03s)
+      flat  flat%   sum%        cum   cum%
+     4.68s 84.63% 84.63%      4.68s 84.63%  syscall.rawsyscalln
+         0     0% 84.63%      4.68s 84.63%  syscall.syscalln
+         0     0% 84.63%      3.97s 71.79%  syscall.syscall
+         0     0% 84.63%      3.81s 68.90%  github.com/simon-jd/tidemark/engine.countedFile.Write
+         0     0% 84.63%      3.81s 68.90%  internal/poll.(*FD).Write
+         0     0% 84.63%      3.81s 68.90%  internal/poll.ignoringEINTRIO (inline)
+         0     0% 84.63%      3.81s 68.90%  os.(*File).Write
+         0     0% 84.63%      3.81s 68.90%  os.(*File).write (inline)
+         0     0% 84.63%      3.81s 68.90%  syscall.Write (inline)
+         0     0% 84.63%      3.81s 68.90%  syscall.write
+         0     0% 84.63%      3.62s 65.46%  github.com/simon-jd/tidemark/engine.(*DB).step
+         0     0% 84.63%      2.88s 52.08%  github.com/simon-jd/tidemark/engine.(*DB).compact
+         0     0% 84.63%      2.80s 50.63%  github.com/simon-jd/tidemark/engine.(*tableOutput).emit
+         0     0% 84.63%      2.77s 50.09%  github.com/simon-jd/tidemark/engine/compaction.Stream
+         0     0% 84.63%      2.76s 49.91%  bufio.(*Writer).Flush
+         0     0% 84.63%      2.69s 48.64%  bufio.(*Writer).Write
+         0     0% 84.63%      2.69s 48.64%  github.com/simon-jd/tidemark/engine/sstable.(*Writer).writeBlock
+         0     0% 84.63%      2.68s 48.46%  github.com/simon-jd/tidemark/engine/sstable.(*Writer).Add
+         0     0% 84.63%      2.68s 48.46%  github.com/simon-jd/tidemark/engine/sstable.(*Writer).flush
+         0     0% 84.63%      2.59s 46.84%  main.fill
+         0     0% 84.63%      2.59s 46.84%  main.main
+         0     0% 84.63%      2.59s 46.84%  main.run
+         0     0% 84.63%      2.59s 46.84%  runtime.main
+         0     0% 84.63%      2.50s 45.21%  github.com/simon-jd/tidemark/engine.(*DB).runJob
+         0     0% 84.63%      1.70s 30.74%  main.tm.write
+         0     0% 84.63%      1.60s 28.93%  github.com/simon-jd/tidemark/engine.(*DB).Apply
+         0     0% 84.63%      1.22s 22.06%  github.com/simon-jd/tidemark/engine.(*DB).writeLocked
+         0     0% 84.63%      1.20s 21.70%  github.com/simon-jd/tidemark/engine/wal.Write
+         0     0% 84.63%      1.18s 21.34%  github.com/simon-jd/tidemark/engine/internal/record.Sync
+         0     0% 84.63%      0.74s 13.38%  github.com/simon-jd/tidemark/engine.(*DB).Flush
+         0     0% 84.63%      0.74s 13.38%  github.com/simon-jd/tidemark/engine.(*DB).flushLocked
+         0     0% 84.63%      0.74s 13.38%  github.com/simon-jd/tidemark/engine.(*DB).flushTable
+         0     0% 84.63%      0.71s 12.84%  github.com/simon-jd/tidemark/engine/sstable.readExactAt
+         0     0% 84.63%      0.71s 12.84%  internal/poll.(*FD).Pread
+         0     0% 84.63%      0.71s 12.84%  internal/poll.(*FD).Pread.func1 (inline)
+         0     0% 84.63%      0.71s 12.84%  internal/poll.ignoringEINTR2[go.shape.int] (inline)
+         0     0% 84.63%      0.71s 12.84%  os.(*File).ReadAt
+         0     0% 84.63%      0.71s 12.84%  os.(*File).pread (inline)
+         0     0% 84.63%      0.71s 12.84%  syscall.Pread (inline)
+         0     0% 84.63%      0.71s 12.84%  syscall.pread
+         0     0% 84.63%      0.71s 12.84%  syscall.syscall6
+         0     0% 84.63%      0.68s 12.30%  github.com/simon-jd/tidemark/engine/sstable.(*Iterator).load
+         0     0% 84.63%      0.68s 12.30%  github.com/simon-jd/tidemark/engine/sstable.(*Iterator).sequentialBlock
+         0     0% 84.63%      0.67s 12.12%  github.com/simon-jd/tidemark/engine/iterator.(*Merging).Next
+         0     0% 84.63%      0.67s 12.12%  github.com/simon-jd/tidemark/engine/sstable.(*Iterator).Next
+         0     0% 84.63%      0.46s  8.32%  runtime.systemstack
+         0     0% 84.63%      0.38s  6.87%  github.com/simon-jd/tidemark/engine.(*DB).assist
+         0     0% 84.63%      0.33s  5.97%  runtime.(*mheap).alloc.func1
+         0     0% 84.63%      0.33s  5.97%  runtime.(*mheap).allocSpan
+     0.28s  5.06% 89.69%      0.28s  5.06%  runtime.madvise
+         0     0% 89.69%      0.28s  5.06%  runtime.sysUsed (inline)
+         0     0% 89.69%      0.28s  5.06%  runtime.sysUsedOS (inline)
+         0     0% 89.69%      0.15s  2.71%  main.(*datum).generate
+         0     0% 89.69%      0.15s  2.71%  os.ignoringEINTR (inline)
+         0     0% 89.69%      0.13s  2.35%  github.com/simon-jd/tidemark/engine.(*DB).publish
+         0     0% 89.69%      0.12s  2.17%  internal/poll.(*FD).Fsync
+         0     0% 89.69%      0.12s  2.17%  internal/poll.(*FD).Fsync.func1 (inline)
+         0     0% 89.69%      0.12s  2.17%  internal/poll.ignoringEINTR (inline)
+         0     0% 89.69%      0.12s  2.17%  internal/syscall/unix.Fcntl
+         0     0% 89.69%      0.12s  2.17%  os.(*File).Sync
+     0.12s  2.17% 91.86%      0.12s  2.17%  runtime.fcntl
+     0.08s  1.45% 93.31%      0.11s  1.99%  encoding/binary.littleEndian.PutUint64 (inline)
+         0     0% 93.31%      0.10s  1.81%  bytes.Clone (inline)
+         0     0% 93.31%      0.10s  1.81%  github.com/simon-jd/tidemark/engine.(*Batch).Set (inline)
+         0     0% 93.31%      0.09s  1.63%  runtime.growslice
+         0     0% 93.31%      0.08s  1.45%  github.com/simon-jd/tidemark/engine.(*tableOutput).finish
+         0     0% 93.31%      0.08s  1.45%  github.com/simon-jd/tidemark/engine/sstable.(*Writer).Finish
+         0     0% 93.31%      0.08s  1.45%  github.com/simon-jd/tidemark/vfs.OS.Remove
+         0     0% 93.31%      0.08s  1.45%  os.Remove
+         0     0% 93.31%      0.08s  1.45%  os.Remove.func1 (inline)
+         0     0% 93.31%      0.08s  1.45%  syscall.Unlink
+         0     0% 93.31%      0.07s  1.27%  github.com/simon-jd/tidemark/vfs.osOpen
+         0     0% 93.31%      0.07s  1.27%  os.OpenFile
+         0     0% 93.31%      0.07s  1.27%  os.open (inline)
+         0     0% 93.31%      0.07s  1.27%  os.openFileNolog
+         0     0% 93.31%      0.07s  1.27%  os.openFileNolog.func1 (inline)
+         0     0% 93.31%      0.07s  1.27%  runtime.(*mcache).nextFree
+         0     0% 93.31%      0.07s  1.27%  runtime.(*mcache).refill
+         0     0% 93.31%      0.07s  1.27%  runtime.mallocgc
+         0     0% 93.31%      0.07s  1.27%  runtime.mallocgcSmallNoscan
+         0     0% 93.31%      0.07s  1.27%  syscall.Open
+         0     0% 93.31%      0.06s  1.08%  runtime.(*mcentral).cacheSpan
+         0     0% 93.31%      0.06s  1.08%  runtime.forEachP.func1
+         0     0% 93.31%      0.06s  1.08%  runtime.forEachPInternal
+         0     0% 93.31%      0.06s  1.08%  runtime.preemptM
+         0     0% 93.31%      0.06s  1.08%  runtime.preemptall
+         0     0% 93.31%      0.06s  1.08%  runtime.preemptone
+     0.06s  1.08% 94.39%      0.06s  1.08%  runtime.pthread_kill
+         0     0% 94.39%      0.06s  1.08%  runtime.signalM (inline)
+         0     0% 94.39%      0.05s   0.9%  github.com/simon-jd/tidemark/engine.measuredFS.Create
+         0     0% 94.39%      0.05s   0.9%  github.com/simon-jd/tidemark/vfs.OS.Create
+     0.01s  0.18% 94.58%      0.04s  0.72%  math/rand/v2.(*PCG).Uint64 (inline)
+         0     0% 94.58%      0.04s  0.72%  runtime.(*mcentral).grow
+         0     0% 94.58%      0.04s  0.72%  runtime.(*mheap).alloc
+         0     0% 94.58%      0.04s  0.72%  runtime.(*mheap).initSpan
+     0.04s  0.72% 95.30%      0.04s  0.72%  runtime.(*mspan).init
+     0.04s  0.72% 96.02%      0.04s  0.72%  runtime.asyncPreempt
+         0     0% 96.02%      0.03s  0.54%  github.com/simon-jd/tidemark/engine.(*DB).openTable
+         0     0% 96.02%      0.03s  0.54%  github.com/simon-jd/tidemark/engine/sstable.Open
+         0     0% 96.02%      0.03s  0.54%  github.com/simon-jd/tidemark/engine/sstable.readBlock
+         0     0% 96.02%      0.03s  0.54%  github.com/simon-jd/tidemark/vfs.SyncDir
+     0.02s  0.36% 96.38%      0.03s  0.54%  math/rand/v2.(*PCG).next (inline)
+         0     0% 96.38%      0.03s  0.54%  runtime.gcBgMarkWorker
+         0     0% 96.38%      0.03s  0.54%  runtime.gcBgMarkWorker.func2
+         0     0% 96.38%      0.03s  0.54%  runtime.gcDrain
+         0     0% 96.38%      0.03s  0.54%  runtime.gcDrainMarkWorkerFractional (inline)
+     0.03s  0.54% 96.93%      0.03s  0.54%  runtime.memmove

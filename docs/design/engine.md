@@ -18,7 +18,9 @@ A merged iterator orders entries from each source, skips newer versions than the
 
 ## Compaction and checkpoints
 
-L0 pressure is its file count divided by the trigger of four. Lower levels score their bytes against a 256 MiB L1 budget that grows tenfold per level. At a score of one or higher the picker drains L0 as a group or takes an older table from the selected level, then includes all overlapping tables in the destination. L1 through L6 keep nonoverlapping file ranges.
+L0 pressure is its file count divided by the trigger of four. Lower levels score their bytes against a 256 MiB L1 budget that grows tenfold per level. At a score of one or higher the picker drains L0 as a group. In L1 and below it chooses the source table with the fewest overlapping destination bytes per byte of source data. Older tables win ties. Every intersecting destination table participates. The sorted, disjoint user-key ranges in L1 through L6 allow a linear pass over the two levels. This policy can postpone work on expensive ranges.
+
+During compaction each input iterator reads whole adjacent blocks into a private window of up to 128 KiB. Larger blocks are read individually. It checks each CRC before exposing any entries and bypasses the LRU. A short read fails the merge before publishing any output. See the [matched engine replay](../../PERF_REPORT.md) for measured effects.
 
 For each key the compactor retains every version above the oldest pinned sequence plus the first visible version at or below it. That base version can be a tombstone. Dropping it is safe only if no deeper range could contain an older value. Long-lived snapshots therefore cost disk space.
 

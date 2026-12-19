@@ -45,9 +45,19 @@ background compaction.
   The Tidemark read counters distinguish data blocks accessed per lookup
   from uncached blocks fetched from the VFS. Metadata reads are excluded.
 - `sampled_peak_file_bytes` is the largest sampled sum of logical file
-  lengths. It is a lower bound on the instantaneous peak. The Linux process
-  high-water RSS is reported separately.
+  lengths. It is a lower bound on the instantaneous peak. The process
+  high-water RSS is reported separately in KiB on Linux and macOS.
 
 For the small comparisons, use `-backend=tidemark` or `-backend=pebble`
 with `-mib=1024`, `-fill=fillseq -reads=0` or
 `-fill=fillrandom -reads=100000`, and the same seeds for each driver.
+
+
+## Compaction replay
+
+The [engine comparison](../../PERF_REPORT.md) uses this 1 GiB workload.
+Use `-qualify` with Tidemark and positive `-reads` for the isolated warmup,
+timing distributions and full reopened scan. It records both a fill-only
+rate and the rate including full drain. The timing arrays give p50, p95,
+p99, p99.9 and maximum in nanoseconds. The `-cpuprofile` option writes
+the separate diagnostic profile to a new file.
