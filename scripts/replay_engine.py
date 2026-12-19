@@ -5,13 +5,14 @@ import fcntl
 import io
 import itertools
 import json
+import math
 import os
 import platform
 import subprocess
 import tarfile
 import tempfile
-from statistics import median, stdev
 from pathlib import Path
+from statistics import median, stdev
 
 ROOT = Path(__file__).resolve().parents[1]
 ENV = dict(os.environ, GOMAXPROCS="2", CGO_ENABLED="1", GOFLAGS="")
@@ -55,15 +56,52 @@ def trial(build_info, seed, stem, scratch, pattern, profile=False):
 def summarize(out, arms):
     """Validate every arm against the same seed and report within-run quantiles."""
     series = {arm: [] for arm in arms}
-    for i in range(1, 7):
+    revisions = {}
+    env = None
+    previous = ""
+    orders = list(itertools.permutations(series))
+    for i in range(7):
         hashes = set()
-        for arm in series:
-            row = json.loads((out / f"{i}-{arm}.json").read_text())
-            if row["profile"] or row["seed"] != i:
-                raise ValueError(f"invalid timing for {arm} in group {i}")
-            hashes.add(row["timing"]["full_scan_sha256"])
-            series[arm].append(row)
-        if len(hashes) != 1:
+        for arm in orders[(i - 1) % len(orders)] if i else series:
+            path = out / f"{i}-{arm}.json"
+            row = json.loads(path.read_text())
+            timing = row["timing"]
+            engine = row["tidemark"]
+            ident = tuple(row[k] for k in ("arch", "kernel", "go", "system", "fill"))
+            if env is None:
+                env = ident
+            if (ident != env or row["profile"] != (i == 0) or row["seed"] != (i or 1)
+                    or row["revision"] != revisions.setdefault(arm, row["revision"])
+                    or row["start_utc"] <= previous):
+                raise ValueError(f"unexpected configuration, order or revision in {path}")
+            previous = row["start_utc"]
+            if (row["backend"] != "tidemark" or row["records"] != 262144
+                    or row["mib"] != 1024 or row["reads"] != 100000
+                    or row["fill"] not in {"fillseq", "fillrandom"}
+                    or row["user_bytes"] != 2**30 or row["synced_batches"] != 1024
+                    or row["batch"] != 256 or row["verified_readrandom"] != 100000
+                    or row["gomaxprocs"] != 2 or engine["Pending"] != 0
+                    or engine["DurableSequence"] != row["records"]
+                    or engine["Sequence"] != row["records"] or engine["WALBytes"] == 0):
+                raise ValueError(f"incomplete or changed workload in {path}")
+            rate = row["records"] / (row["fill_seconds"] + row["flush_seconds"])
+            total = sum(engine[key] for key in ("WALBytes", "SSTBytes", "ManifestBytes"))
+            if (not math.isclose(rate, timing["records_per_s_including_flush"])
+                    or not math.isclose(row["records"] / row["fill_seconds"], row["fill_ops_per_s"])
+                    or not math.isclose(row["reads"] / row["read_seconds"], row["read_ops_per_s"])
+                    or total != engine["BytesWritten"]
+                    or not math.isclose(total / row["user_bytes"], row["write_amplification"])):
+                raise ValueError(f"inconsistent throughput or byte counters in {path}")
+            for metric in ("read_ns", "sync_batch_ns"):
+                q = timing[metric]
+                if len(q) != 5 or q != sorted(q) or q[0] <= 0:
+                    raise ValueError(f"invalid latencies in {path}")
+            hashes.add(timing["full_scan_sha256"])
+            if i:
+                series[arm].append(row)
+            elif not path.with_suffix(".txt").is_file():
+                raise ValueError(f"missing diagnostic profile for {arm}")
+        if len(hashes) != 1 or len(hashes.pop()) != 64:
             raise ValueError(f"state mismatch in group {i}")
 
     metrics = {
@@ -93,11 +131,20 @@ def summarize(out, arms):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("output", type=Path, help="new folder on the disk being measured")
-    parser.add_argument("baseline")
+    parser.add_argument("baseline", nargs="?")
+    parser.add_argument("--verify", action="store_true", help="check a saved series and print its medians")
     parser.add_argument("candidate", nargs="?", help="omit for a baseline profile only")
     parser.add_argument("--fill", choices=["fillrandom", "fillseq"], default="fillrandom")
     parser.add_argument("--intermediate", help="also test a third revision in all six possible orders")
     args = parser.parse_args()
+    if args.verify:
+        arms = ["before", "after"]
+        if (args.output / "0-picker.json").is_file():
+            arms.insert(1, "picker")
+        summarize(args.output, arms)
+        return
+    if not args.baseline:
+        parser.error("a baseline commit is required")
     if args.intermediate and not args.candidate:
         parser.error("--intermediate requires a candidate")
     out = args.output.resolve()
