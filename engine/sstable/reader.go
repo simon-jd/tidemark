@@ -5,6 +5,7 @@ import (
 	"encoding/binary"
 	"fmt"
 	"hash/crc32"
+	"io"
 	"sort"
 	"sync/atomic"
 
@@ -14,8 +15,9 @@ import (
 )
 
 type Metrics struct {
-	BlockReads atomic.Uint64 // data block requests reaching the VFS
-	CacheHits  atomic.Uint64
+	BlockReads      atomic.Uint64 // data blocks fetched from the VFS
+	SequentialCalls atomic.Uint64 // VFS ReadAt calls made by compaction
+	CacheHits       atomic.Uint64
 }
 type ReaderOptions struct {
 	FileID  uint64 // unique within the lifetime of this cache
@@ -33,15 +35,28 @@ type Reader struct {
 	opts   ReaderOptions
 }
 
+// A short fill may leave valid checksummed bytes from a previous window.
+func readExactAt(fd vfs.File, p []byte, off int64) error {
+	n, err := fd.ReadAt(p, off)
+	if err == nil && n != len(p) {
+		return io.ErrUnexpectedEOF
+	}
+	return err
+}
+
 func readBlock(fd vfs.File, start, end int64) ([]byte, error) {
 	if start < 0 || end <= start || end-start <= checksumSize || end-start > maxBlock+checksumSize {
 		return nil, ErrCorrupt
 	}
 	raw := make([]byte, end-start)
-	if _, err := fd.ReadAt(raw, start); err != nil {
+	if err := readExactAt(fd, raw, start); err != nil {
 		return nil, err
 	}
-	p := raw[:len(raw)-checksumSize]
+	return verifyBlock(raw, start)
+}
+
+func verifyBlock(raw []byte, start int64) ([]byte, error) {
+	p := raw[: len(raw)-checksumSize : len(raw)-checksumSize]
 	if crc32.Checksum(p, crcTable) != binary.LittleEndian.Uint32(raw[len(p):]) {
 		return nil, fmt.Errorf("%w at byte %d", ErrCorrupt, start)
 	}
@@ -59,7 +74,7 @@ func Open(fd vfs.File, opts ReaderOptions) (*Reader, error) {
 		return nil, ErrCorrupt
 	}
 	var buf [footerSize]byte
-	if _, err = fd.ReadAt(buf[:], size-footerSize); err != nil {
+	if err = readExactAt(fd, buf[:], size-footerSize); err != nil {
 		return nil, err
 	}
 	f, err := decodeFooter(buf[:], size)
@@ -90,7 +105,8 @@ func Open(fd vfs.File, opts ReaderOptions) (*Reader, error) {
 		}
 		last := idx[:n:n]
 		end := int64(binary.LittleEndian.Uint64(idx[n:]))
-		if end <= off || end > f.indexStart || !ikey.Valid(last) || (i > 0 && ikey.Compare(r.index[i-1].last, last) >= 0) {
+		if end <= off || end > f.indexStart || end-off <= checksumSize || end-off > maxBlock+checksumSize ||
+			!ikey.Valid(last) || (i > 0 && ikey.Compare(r.index[i-1].last, last) >= 0) {
 			return nil, ErrCorrupt
 		}
 		r.index = append(r.index, handle{off, end, last})
@@ -104,22 +120,20 @@ func Open(fd vfs.File, opts ReaderOptions) (*Reader, error) {
 }
 func (r *Reader) Close() error { return r.fd.Close() }
 
-func (r *Reader) data(i int, fillCache bool) ([]byte, error) {
+func (r *Reader) data(i int) ([]byte, error) {
 	h := r.index[i]
 	o := r.opts
-	if fillCache {
-		if hit := o.Cache.Get(o.FileID, h.start); hit != nil {
-			if o.Metrics != nil {
-				o.Metrics.CacheHits.Add(1)
-			}
-			return hit, nil
+	if hit := o.Cache.Get(o.FileID, h.start); hit != nil {
+		if o.Metrics != nil {
+			o.Metrics.CacheHits.Add(1)
 		}
+		return hit, nil
 	}
 	if o.Metrics != nil {
 		o.Metrics.BlockReads.Add(1)
 	}
 	p, err := readBlock(r.fd, h.start, h.end)
-	if err == nil && fillCache {
+	if err == nil {
 		o.Cache.Add(o.FileID, h.start, p)
 	}
 	return p, err
@@ -154,17 +168,25 @@ func (r *Reader) seek(target []byte, cache bool) *Iterator {
 
 // Key and Value are borrowed until Next. Err must be checked after iteration.
 type Iterator struct {
-	r     *Reader
-	i     int
-	cache bool
-	c     blockCursor
+	r      *Reader
+	i      int
+	cache  bool
+	c      blockCursor
+	window []byte
+	base   int64
 }
 
 func (it *Iterator) load(target []byte) {
 	if it.i == len(it.r.index) {
 		return
 	}
-	b, err := it.r.data(it.i, it.cache)
+	var b []byte
+	var err error
+	if it.cache {
+		b, err = it.r.data(it.i)
+	} else {
+		b, err = it.sequentialBlock()
+	}
 	if err != nil {
 		it.c.err = err
 		return
@@ -185,3 +207,41 @@ func (it *Iterator) Key() []byte   { return it.c.key }
 func (it *Iterator) Value() []byte { return it.c.value }
 func (it *Iterator) Valid() bool   { return it.c.err == nil && it.i < len(it.r.index) }
 func (it *Iterator) Err() error    { return it.c.err }
+
+// The index validated on Open partitions the entire data region. Group only
+// whole adjacent blocks, and verify each checksum before exposing any entry
+// from that block. Next ends the caller's borrow before the window is reused.
+func (it *Iterator) sequentialBlock() ([]byte, error) {
+	const limit = 128 << 10
+	r := it.r
+	h := r.index[it.i]
+	m := r.opts.Metrics
+	if h.end > it.base+int64(len(it.window)) {
+		if m != nil {
+			m.SequentialCalls.Add(1)
+		}
+		if h.end-h.start > limit {
+			// An oversized block is read alone and never retained as scratch space.
+			if m != nil {
+				m.BlockReads.Add(1)
+			}
+			return readBlock(r.fd, h.start, h.end)
+		}
+		end := it.i + 1
+		for end < len(r.index) && r.index[end].end-h.start <= limit {
+			end++
+		}
+		if m != nil {
+			m.BlockReads.Add(uint64(end - it.i))
+		}
+		if it.window == nil {
+			it.window = make([]byte, min(int64(limit), r.index[len(r.index)-1].end-h.start))
+		}
+		it.base = h.start
+		it.window = it.window[:r.index[end-1].end-h.start]
+		if err := readExactAt(r.fd, it.window, it.base); err != nil {
+			return nil, err
+		}
+	}
+	return verifyBlock(it.window[h.start-it.base:h.end-it.base], h.start)
+}

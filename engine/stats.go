@@ -14,7 +14,7 @@ import (
 type Stats struct {
 	Sequence, DurableSequence                       uint64
 	BytesWritten, WALBytes, SSTBytes, ManifestBytes uint64
-	BlockReads, CacheHits                           uint64
+	BlockReads, CacheHits, SequentialCalls          uint64
 	Flushes, Compactions                            uint64
 	Pending                                         int
 	Files                                           [manifest.Levels]int
@@ -71,7 +71,8 @@ func (d *DB) Stats() Stats {
 		Sequence: d.seq, DurableSequence: d.version.Durable,
 		WALBytes: c.wal.Load(), SSTBytes: c.sst.Load(), ManifestBytes: c.manifest.Load(),
 		BlockReads: c.reads.BlockReads.Load(), CacheHits: c.reads.CacheHits.Load(),
-		Flushes: c.flushes, Compactions: c.compactions, Pending: len(d.pending),
+		SequentialCalls: c.reads.SequentialCalls.Load(),
+		Flushes:         c.flushes, Compactions: c.compactions, Pending: len(d.pending),
 	}
 	s.BytesWritten = s.WALBytes + s.SSTBytes + s.ManifestBytes
 	for i, files := range d.version.Levels {
