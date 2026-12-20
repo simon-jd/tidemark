@@ -91,4 +91,4 @@ The mixed series also used the WAL barrier. All 60 process power cuts found real
 
 ## Check the recorded totals
 
-`make check-campaigns` reads the 39 process reports and the compressed simulation seed records, verifies coverage and reconciles the counters. This command checks recorded outcomes offline. Re-executing a trial with the commands above runs Porcupine against the new history. The current power-loss control also uses the dirty-WAL barrier. The unarmed control is retained here under its original seed.
+`make check-campaigns` reads the 39 original process reports, the [30 mixed trials after the compaction changes](replay/) and the compressed simulation seed records, verifies coverage and reconciles the counters. This command checks recorded outcomes offline. Re-executing a trial with the commands above runs Porcupine against the new history. The current power-loss control also uses the dirty-WAL barrier. The unarmed control is retained here under its original seed.
